@@ -14,5 +14,6 @@ public class ReceitaResponseDTO {
     private String descricao;
     private BigDecimal valor;
     private LocalDate data;
+    private Long usuarioId;
 
 }

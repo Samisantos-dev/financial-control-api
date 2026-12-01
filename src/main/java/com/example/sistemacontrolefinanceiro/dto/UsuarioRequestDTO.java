@@ -12,6 +12,8 @@ import lombok.Setter;
 @Setter
 public class UsuarioRequestDTO {
 
+
+    //Estudar isso
     @NotNull(groups = CadastroOuAtualizacao.class)
     @NotBlank(groups = CadastroOuAtualizacao.class)
     private String nome;

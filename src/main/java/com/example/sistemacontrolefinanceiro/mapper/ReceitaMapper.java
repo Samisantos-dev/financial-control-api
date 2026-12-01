@@ -24,7 +24,7 @@ public class ReceitaMapper {
         return receita;
     }
 
-    // Saída: converte a entidade em DTO de resposta (sem os atributos do UsuarioID)
+    // Saída: converte a entidade em resposta e inclui somente o ID do usuário.
     public ReceitaResponseDTO toResponse (Receita receita) {
         ReceitaResponseDTO resposta = new ReceitaResponseDTO();
 
@@ -32,6 +32,7 @@ public class ReceitaMapper {
         resposta.setData(receita.getData());
         resposta.setDescricao(receita.getDescricao());
         resposta.setValor(receita.getValor());
+        resposta.setUsuarioId(receita.getUsuario() == null ? null : receita.getUsuario().getId());
 
         return resposta;
     }

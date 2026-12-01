@@ -73,6 +73,8 @@ public class DespesaService {
         despesaRepository.deleteById(despesa.getId());
     }
 
+
+    //Estuda pq disso
     @Transactional
     public List<Despesa> listarDespesas(long usuarioId) {
         usuarioService.listarUsuarioPorId(usuarioId);
