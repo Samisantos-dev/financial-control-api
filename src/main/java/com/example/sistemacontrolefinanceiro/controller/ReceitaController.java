@@ -5,6 +5,8 @@ import com.example.sistemacontrolefinanceiro.dto.ReceitaRequestDTO;
 import com.example.sistemacontrolefinanceiro.dto.ReceitaResponseDTO;
 import com.example.sistemacontrolefinanceiro.mapper.ReceitaMapper;
 import com.example.sistemacontrolefinanceiro.model.Receita;
+import com.example.sistemacontrolefinanceiro.repository.ReceitaRepository;
+import com.example.sistemacontrolefinanceiro.repository.UsuarioRepository;
 import com.example.sistemacontrolefinanceiro.service.ReceitaService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
@@ -22,6 +24,7 @@ public class ReceitaController {
     public ReceitaController(ReceitaService receitaService, ReceitaMapper receitaMapper) {
         this.receitaService = receitaService;
         this.receitaMapper = receitaMapper;
+
     }
 
     @PostMapping("/salvar")
@@ -33,11 +36,9 @@ public class ReceitaController {
     }
 
     @PutMapping("/atualizar/{id}")
-    public ReceitaResponseDTO atualizarReceita(
-            @PathVariable Long id,
-            @Valid @RequestBody ReceitaRequestDTO dto) {
+    public ReceitaResponseDTO atualizarReceita(@PathVariable Long id, @Valid @RequestBody ReceitaRequestDTO dto) {
         Receita dadosAtualizados = receitaMapper.toEntity(dto);
-        Receita receitaAtualizada = receitaService.atualizarReceita(id, dadosAtualizados);
+        Receita receitaAtualizada = receitaService.atualizarReceita(dto.getUsuarioId(), id, dadosAtualizados);
 
         return receitaMapper.toResponse(receitaAtualizada);
     }

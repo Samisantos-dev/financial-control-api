@@ -60,4 +60,9 @@ import java.util.stream.Collectors;
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(e.getMessage());
         }
+        @ExceptionHandler(ReceitaNaoEncontradaException.class)
+        public  ResponseEntity<String> tratarReceitaNaoExiste (ReceitaNaoEncontradaException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(e.getMessage());
+        }
     }

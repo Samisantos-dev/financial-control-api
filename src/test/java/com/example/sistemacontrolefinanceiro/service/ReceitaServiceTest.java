@@ -3,6 +3,7 @@ package com.example.sistemacontrolefinanceiro.service;
 import com.example.sistemacontrolefinanceiro.model.Receita;
 import com.example.sistemacontrolefinanceiro.model.Usuario;
 import com.example.sistemacontrolefinanceiro.repository.ReceitaRepository;
+import com.example.sistemacontrolefinanceiro.repository.UsuarioRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
@@ -20,13 +21,15 @@ class ReceitaServiceTest {
 
     private ReceitaRepository receitaRepository;
     private UsuarioService usuarioService;
+    private UsuarioRepository usuarioRepository;
     private ReceitaService receitaService;
 
     @BeforeEach
     void setUp() {
         receitaRepository = mock(ReceitaRepository.class);
         usuarioService = mock(UsuarioService.class);
-        receitaService = new ReceitaService(receitaRepository, usuarioService);
+        usuarioRepository = mock(UsuarioRepository.class);
+        receitaService = new ReceitaService(receitaRepository, usuarioService, usuarioRepository);
     }
 
     @Test
@@ -46,10 +49,11 @@ class ReceitaServiceTest {
         dadosAtualizados.setData(LocalDate.of(2026, 11, 27));
         dadosAtualizados.setUsuario(usuarioInformado);
 
-        when(receitaRepository.findById(id)).thenReturn(Optional.of(existente));
+        when(usuarioRepository.findById(3L)).thenReturn(Optional.of(dono));
+        when(receitaRepository.findByIdAndUsuarioId(id, 3L)).thenReturn(Optional.of(existente));
         when(receitaRepository.save(existente)).thenReturn(existente);
 
-        Receita resultado = receitaService.atualizarReceita(id, dadosAtualizados);
+        Receita resultado = receitaService.atualizarReceita(3L, id, dadosAtualizados);
 
         assertEquals(id, resultado.getId());
         assertEquals("Salário atualizado", resultado.getDescricao());
@@ -72,11 +76,12 @@ class ReceitaServiceTest {
         outroUsuario.setId(4L);
         Receita dadosAtualizados = new Receita();
         dadosAtualizados.setUsuario(outroUsuario);
-        when(receitaRepository.findById(id)).thenReturn(Optional.of(existente));
+        when(usuarioRepository.findById(4L)).thenReturn(Optional.of(outroUsuario));
+        when(receitaRepository.findByIdAndUsuarioId(id, 4L)).thenReturn(Optional.empty());
 
         ResponseStatusException exception = assertThrows(
                 ResponseStatusException.class,
-                () -> receitaService.atualizarReceita(id, dadosAtualizados));
+                () -> receitaService.atualizarReceita(4L, id, dadosAtualizados));
 
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
         assertEquals("Receita não encontrada", exception.getReason());
