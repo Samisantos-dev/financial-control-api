@@ -29,11 +29,6 @@ public class ReceitaService {
         return receitaRepository.save(receita);
     }
 
-    public Receita listarReceitaPorId(Long id) {
-        return receitaRepository.findById(id).orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Receita não encontrada"));
-    }
-
     public Receita atualizarReceita(Long usuarioId, Long receitaId, Receita dadosNovos) {
         if (usuarioId == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "nome do usuário é obrigatório");
