@@ -20,7 +20,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-@Table (name = "Usuarios")
+
 @Getter
 @Setter
 @AllArgsConstructor
@@ -44,7 +44,7 @@ public class Usuario implements UserDetails {
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "usuario_roles",
-            joinColumns = @JoinColumn(name = "aluno_id"),
+            joinColumns = @JoinColumn(name = "usuario_id"),
             inverseJoinColumns = @JoinColumn(name = "role_id")
     )
     private Set<RolesEntity> roles = new HashSet<>();

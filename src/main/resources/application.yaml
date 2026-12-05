@@ -11,3 +11,11 @@ spring:
     properties:
       hibernate:
         format_sql: true
+
+# ===============================
+# CONFIGURAÇÕES JWT
+# ===============================
+
+jwt:
+  expiration: ${JWT_EXPIRATION}
+  key: ${JWT_KEY}
