@@ -49,10 +49,6 @@ public class DespesaService {
 
         validarDataVencimento(despesa);
 
-        if (despesa.getValor() == null || despesa.getValor().compareTo(BigDecimal.ZERO) <= 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Valor da despesa deve ser maior que zero");
-        }
-
         Despesa existente = despesaRepository.findById(despesa.getId())
                 .orElseThrow(() -> new DespesaNaoEncontradaException("Despesa não encontrada!"));
         if (despesa.getStatusPagamentoEnum() == null
