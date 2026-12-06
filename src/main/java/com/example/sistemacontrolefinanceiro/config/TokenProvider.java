@@ -3,6 +3,7 @@ package com.example.sistemacontrolefinanceiro.config;
 
 
 
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
@@ -41,4 +42,25 @@ public class TokenProvider {
         return Keys.hmacShaKeyFor(Key.getBytes());
     }
 
+    public boolean validateToken(String token) {
+      try  {
+          getClaims(token);
+          return true;
+
+      }catch (Exception e){
+          return false;
+      }
+    }
+
+    private String getUsername(String token) {
+        return getClaims(token).getSubject();
+    }
+
+    private Claims getClaims(String token) {
+        return Jwts.parser()
+                .verifyWith(getSigningKey())
+                .build()
+                .parseSignedClaims(token)
+                .getBody();
+    }
 }
