@@ -27,7 +27,7 @@ public class TokenProvider {
         UserDetails user = ( UserDetails) authentication.getPrincipal();
         return buildToken(user.getUsername());
     }
-    private String buildToken(String username) {
+    public String buildToken(String username) {
         Date now = new Date();
         Date expiration = new Date(now.getTime() + expirationTime);
 
@@ -42,7 +42,7 @@ public class TokenProvider {
         return Keys.hmacShaKeyFor(Key.getBytes());
     }
 
-    public boolean validateToken(String token) {
+    private boolean isTokenValid(String token) {
       try  {
           getClaims(token);
           return true;
@@ -52,7 +52,7 @@ public class TokenProvider {
       }
     }
 
-    private String getUsername(String token) {
+    public String getUsername(String token) {
         return getClaims(token).getSubject();
     }
 
