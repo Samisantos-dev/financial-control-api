@@ -28,7 +28,8 @@ public class ReceitaController {
     }
 
     @PostMapping("/salvar")
-    public ReceitaResponseDTO salvarReceita(@Valid @RequestBody ReceitaRequestDTO dto) {
+    public ReceitaResponseDTO salvarReceita(
+            @Valid @RequestBody ReceitaRequestDTO dto) {
         Receita receita = receitaMapper.toEntity(dto);
         Receita salvar = receitaService.salvarReceita(receita);
 
@@ -36,7 +37,8 @@ public class ReceitaController {
     }
 
     @PutMapping("/atualizar/{id}")
-    public ReceitaResponseDTO atualizarReceita(@PathVariable Long id, @Valid @RequestBody ReceitaRequestDTO dto) {
+    public ReceitaResponseDTO atualizarReceita(@PathVariable Long id,
+                                               @Valid @RequestBody ReceitaRequestDTO dto) {
         Receita dadosAtualizados = receitaMapper.toEntity(dto);
         Receita receitaAtualizada = receitaService.atualizarReceita(dto.getUsuarioId(), id, dadosAtualizados);
 

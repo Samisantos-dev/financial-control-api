@@ -28,7 +28,8 @@ public class DespesaController {
     }
 
     @PostMapping("/salvar")
-    public DespesaResponseDTO salvar(@Valid @RequestBody DespesaRequestDTO dto) {
+    public DespesaResponseDTO salvar(
+            @Valid @RequestBody DespesaRequestDTO dto) {
         Despesa despesa = despesaMapper.toEntity(dto);
         Despesa salvo = despesaService.salvarDespesa(despesa);
         return despesaMapper.toResponse(salvo);
@@ -36,7 +37,9 @@ public class DespesaController {
     }
 
     @PutMapping("/atualizar/{id}")
-    public DespesaResponseDTO atualizar(@PathVariable Long id, @Valid @RequestBody DespesaRequestDTO dto) {
+    public DespesaResponseDTO atualizar(
+            @PathVariable Long id, @Valid
+            @RequestBody DespesaRequestDTO dto) {
         Despesa despesa = despesaMapper.toEntity(dto);
         despesa.setId(id);
 
@@ -46,22 +49,26 @@ public class DespesaController {
     }
 
     @GetMapping("/usuarios/{usuarioId}/")
-    public List<Despesa> listar(@PathVariable Long usuarioId) {
+    public List<Despesa> listar(
+            @PathVariable Long usuarioId) {
         return despesaService.listarDespesas(usuarioId);
     }
 
     @GetMapping("/usuarios/{usuarioId}/total")
-    public BigDecimal calcularTotalDespesas(@PathVariable Long usuarioId) {
+    public BigDecimal calcularTotalDespesas(
+            @PathVariable Long usuarioId) {
         return despesaService.calcularTotalDespesas(usuarioId);
     }
 
     @GetMapping("/despesas/{id}")
-    public Despesa buscarDespesaPorId(@PathVariable Long id) {
+    public Despesa buscarDespesaPorId(
+            @PathVariable Long id) {
         return despesaService.buscarPorId(id);
     }
 
     @DeleteMapping("/remover")
-    public void remover(@RequestBody Despesa despesa) {
+    public void remover(
+            @RequestBody Despesa despesa) {
         despesaService.remover(despesa);
     }
 }

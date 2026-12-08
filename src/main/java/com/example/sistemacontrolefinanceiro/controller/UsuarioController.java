@@ -24,7 +24,8 @@ public class UsuarioController {
 
     @PostMapping("/cadastrar")
     public UsuarioResponseDTO cadastrarUsuario(
-            @Validated(UsuarioRequestDTO.CadastroOuAtualizacao.class) @RequestBody UsuarioRequestDTO dto) {
+            @Validated(UsuarioRequestDTO.CadastroOuAtualizacao.class)
+            @RequestBody UsuarioRequestDTO dto) {
         Usuario usuario = usuarioMapper.toEntity(dto);
         Usuario salvo = usuarioService.cadastrarUsuario(usuario);
 
@@ -33,7 +34,8 @@ public class UsuarioController {
 
     @PutMapping("/atualizar/{id}")
     public UsuarioResponseDTO atualizarUsuario(@PathVariable Long id,
-            @Validated(UsuarioRequestDTO.CadastroOuAtualizacao.class) @RequestBody UsuarioRequestDTO dto) {
+            @Validated(UsuarioRequestDTO.CadastroOuAtualizacao.class)
+            @RequestBody UsuarioRequestDTO dto) {
         Usuario usuario = usuarioMapper.toEntity(dto);
         usuario.setId(id);
 
@@ -43,7 +45,8 @@ public class UsuarioController {
     }
 
     @PostMapping("/login")
-    public UsuarioResponseDTO loginUsuario(@Valid @RequestBody UsuarioRequestDTO dto) {
+    public UsuarioResponseDTO loginUsuario(
+            @Valid @RequestBody UsuarioRequestDTO dto) {
         Usuario usuario = usuarioMapper.toEntity(dto);
         Usuario login = usuarioService.loginUsuario(usuario);
 
@@ -51,13 +54,15 @@ public class UsuarioController {
     }
 
     @GetMapping("/{id}")
-    public UsuarioResponseDTO buscarUsuarioPorId(@PathVariable Long id) {
+    public UsuarioResponseDTO buscarUsuarioPorId(
+            @PathVariable Long id) {
         Usuario usuario = usuarioService.listarUsuarioPorId(id);
         return usuarioMapper.toResponse(usuario);
     }
 
     @DeleteMapping("/deletar/{id}")
-    public void deletarUsuario(@PathVariable Long id) {
+    public void deletarUsuario(
+            @PathVariable Long id) {
         usuarioService.deletarUsuario(id);
     }
 }

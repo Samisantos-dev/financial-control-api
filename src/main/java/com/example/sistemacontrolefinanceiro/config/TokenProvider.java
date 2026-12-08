@@ -42,7 +42,7 @@ public class TokenProvider {
         return Keys.hmacShaKeyFor(Key.getBytes());
     }
 
-    private boolean isTokenValid(String token) {
+    public boolean isTokenValid(String token) {
       try  {
           getClaims(token);
           return true;
