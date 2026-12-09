@@ -1,8 +1,5 @@
 package com.example.sistemacontrolefinanceiro.config;
 
-
-
-
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
@@ -17,11 +14,11 @@ import java.util.Date;
 @Component
 public class TokenProvider {
 
-    @Value("${JWT_EXPIRATION}")
+    @Value("${jwt.JWT_EXPIRATION}")
     private long expirationTime;
 
-    @Value("${JWT_KEY}")
-    private String Key;
+    @Value("${jwt.JWT_KEY}")
+    private String KEY;
 
     public String gerarToken(Authentication authentication) {
         UserDetails user = ( UserDetails) authentication.getPrincipal();
@@ -39,7 +36,7 @@ public class TokenProvider {
                 .compact();
     }
     private SecretKey getSigningKey() {
-        return Keys.hmacShaKeyFor(Key.getBytes());
+        return Keys.hmacShaKeyFor(KEY.getBytes());
     }
 
     public boolean isTokenValid(String token) {

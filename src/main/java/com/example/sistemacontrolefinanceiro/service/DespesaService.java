@@ -4,6 +4,7 @@ import com.example.sistemacontrolefinanceiro.exception.DespesaNaoEncontradaExcep
 import com.example.sistemacontrolefinanceiro.enums.StatusPagamentoEnum;
 import com.example.sistemacontrolefinanceiro.model.Despesa;
 import com.example.sistemacontrolefinanceiro.repository.DespesaRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,7 +14,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
-
+@RequiredArgsConstructor
 @Service
 public class DespesaService {
 
@@ -21,11 +22,6 @@ public class DespesaService {
     //Onde Ocorre toda a regra de negocio
     private DespesaRepository despesaRepository;
     private UsuarioService usuarioService;
-
-    public DespesaService(DespesaRepository despesaRepository, UsuarioService usuarioService) {
-        this.despesaRepository = despesaRepository;
-        this.usuarioService = usuarioService;
-    }
 
     public Despesa salvarDespesa(Despesa despesa) {
         if (despesa.getUsuario() == null || despesa.getUsuario().getId() == null) {
