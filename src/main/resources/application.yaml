@@ -18,3 +18,4 @@ spring:
 
 jwt:
   JWT_EXPIRATION: ${JWT_EXPIRATION:900000}   # 15 minutos
+  JWT_KEY: ${JWT_KEY:coloque-aqui-uma-chave-nova-com-32-caracteres-ou-mais}
