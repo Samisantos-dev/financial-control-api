@@ -9,6 +9,8 @@ import com.example.sistemacontrolefinanceiro.repository.ReceitaRepository;
 import com.example.sistemacontrolefinanceiro.repository.UsuarioRepository;
 import com.example.sistemacontrolefinanceiro.service.ReceitaService;
 import jakarta.validation.Valid;
+import lombok.AllArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 // Controller: recebe as requisições HTTP e devolve as respostas.
@@ -16,18 +18,15 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping({"/receita", "/receitas"})
+@AllArgsConstructor
 public class ReceitaController {
 
     private final ReceitaService receitaService;
     private final ReceitaMapper receitaMapper;
 
-    public ReceitaController(ReceitaService receitaService, ReceitaMapper receitaMapper) {
-        this.receitaService = receitaService;
-        this.receitaMapper = receitaMapper;
-
-    }
 
     @PostMapping("/salvar")
+    @ResponseStatus(HttpStatus.ACCEPTED)
     public ReceitaResponseDTO salvarReceita(
             @Valid @RequestBody ReceitaRequestDTO dto) {
         Receita receita = receitaMapper.toEntity(dto);
@@ -37,6 +36,7 @@ public class ReceitaController {
     }
 
     @PutMapping("/atualizar/{id}")
+    @ResponseStatus(HttpStatus.ACCEPTED)
     public ReceitaResponseDTO atualizarReceita(@PathVariable Long id,
                                                @Valid @RequestBody ReceitaRequestDTO dto) {
         Receita dadosAtualizados = receitaMapper.toEntity(dto);

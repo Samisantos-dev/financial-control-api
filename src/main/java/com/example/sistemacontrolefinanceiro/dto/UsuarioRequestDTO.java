@@ -4,7 +4,6 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-import jakarta.validation.groups.Default;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -12,22 +11,17 @@ import lombok.Setter;
 @Setter
 public class UsuarioRequestDTO {
 
+        @NotBlank
+        private String nome;
 
-    //Estudar isso
-    @NotNull(groups = CadastroOuAtualizacao.class)
-    @NotBlank(groups = CadastroOuAtualizacao.class)
-    private String nome;
+        @NotNull
+        @NotBlank
+        @Email
+        private String email;
 
-    @NotNull
-    @NotBlank
-    @Email
-    private String email;
+        @NotNull
+        @NotBlank(message = "A senha é obrigatória")
+        @Size(min = 8, message = "A senha deve ter no mínimo 8 caracteres")
+        private String senha;
 
-    @NotNull
-    @NotBlank
-    @Size(min = 8, message = "A senha deve ter no mínimo 8 caracteres")
-    private String senha;
-
-    public interface CadastroOuAtualizacao extends Default {
-    }
 }

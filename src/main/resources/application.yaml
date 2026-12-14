@@ -2,7 +2,7 @@ spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/${DB_NAME:financeiro_dev}
     username: ${DB_USERNAME:postgres}
-    password: ${DB_PASSWORD:sua_senha_aqui}
+    password: ${DB_PASSWORD:}
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
@@ -12,9 +12,8 @@ spring:
       hibernate:
         format_sql: true
 
-# ===============================
-# CONFIGURAÇÕES JWT
-# ===============================
+
 
 jwt:
-  JWT_EXPIRATION: ${JWT_EXPIRATION:900000}   # 15 minutos
+  JWT_EXPIRATION: ${JWT_EXPIRATION:900000}
+  JWT_KEY:

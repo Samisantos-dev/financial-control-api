@@ -6,14 +6,14 @@ import com.example.sistemacontrolefinanceiro.mapper.DespesaMapper;
 import com.example.sistemacontrolefinanceiro.model.Despesa;
 import com.example.sistemacontrolefinanceiro.service.DespesaService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.util.List;
 
-// Controller: recebe as requisições HTTP e devolve as respostas.
-// Não tem regra de negócio, só repassa o trabalho para Despesa.
-
+@RequiredArgsConstructor
 @RestController
 @RequestMapping ("/Despesas")
 
@@ -22,12 +22,9 @@ public class DespesaController {
     private final DespesaService despesaService;
     private final DespesaMapper despesaMapper;
 
-    public DespesaController(DespesaService despesaService, DespesaMapper despesaMapper) {
-        this.despesaService = despesaService;
-        this.despesaMapper = despesaMapper;
-    }
 
     @PostMapping("/salvar")
+    @ResponseStatus(HttpStatus.ACCEPTED)
     public DespesaResponseDTO salvar(
             @Valid @RequestBody DespesaRequestDTO dto) {
         Despesa despesa = despesaMapper.toEntity(dto);
@@ -37,6 +34,7 @@ public class DespesaController {
     }
 
     @PutMapping("/atualizar/{id}")
+    @ResponseStatus(HttpStatus.ACCEPTED)
     public DespesaResponseDTO atualizar(
             @PathVariable Long id, @Valid
             @RequestBody DespesaRequestDTO dto) {
@@ -49,24 +47,28 @@ public class DespesaController {
     }
 
     @GetMapping("/usuarios/{usuarioId}/")
+    @ResponseStatus(HttpStatus.ACCEPTED)
     public List<Despesa> listar(
             @PathVariable Long usuarioId) {
         return despesaService.listarDespesas(usuarioId);
     }
 
     @GetMapping("/usuarios/{usuarioId}/total")
+    @ResponseStatus(HttpStatus.ACCEPTED)
     public BigDecimal calcularTotalDespesas(
             @PathVariable Long usuarioId) {
         return despesaService.calcularTotalDespesas(usuarioId);
     }
 
     @GetMapping("/despesas/{id}")
+    @ResponseStatus(HttpStatus.ACCEPTED)
     public Despesa buscarDespesaPorId(
             @PathVariable Long id) {
         return despesaService.buscarPorId(id);
     }
 
     @DeleteMapping("/remover")
+    @ResponseStatus(HttpStatus.ACCEPTED)
     public void remover(
             @RequestBody Despesa despesa) {
         despesaService.remover(despesa);

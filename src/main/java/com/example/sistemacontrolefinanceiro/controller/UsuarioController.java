@@ -6,26 +6,22 @@ import com.example.sistemacontrolefinanceiro.mapper.UsuarioMapper;
 import com.example.sistemacontrolefinanceiro.model.Usuario;
 import com.example.sistemacontrolefinanceiro.service.UsuarioService;
 import jakarta.validation.Valid;
-import org.springframework.validation.annotation.Validated;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
-// Controlador responsável por receber as requisições HTTP e delegar as operações ao serviço.
 @RestController
 @RequestMapping("/usuarios")
+@RequiredArgsConstructor
 public class UsuarioController {
 
     private final UsuarioService usuarioService;
     private final UsuarioMapper usuarioMapper;
 
-    public UsuarioController(UsuarioService usuarioService, UsuarioMapper usuarioMapper) {
-        this.usuarioService = usuarioService;
-        this.usuarioMapper = usuarioMapper;
-    }
-
     @PostMapping("/cadastrar")
+    @ResponseStatus(HttpStatus.CREATED)
     public UsuarioResponseDTO cadastrarUsuario(
-            @Validated(UsuarioRequestDTO.CadastroOuAtualizacao.class)
-            @RequestBody UsuarioRequestDTO dto) {
+            @Valid @RequestBody UsuarioRequestDTO dto ) {
         Usuario usuario = usuarioMapper.toEntity(dto);
         Usuario salvo = usuarioService.cadastrarUsuario(usuario);
 
@@ -33,9 +29,9 @@ public class UsuarioController {
     }
 
     @PutMapping("/atualizar/{id}")
-    public UsuarioResponseDTO atualizarUsuario(@PathVariable Long id,
-            @Validated(UsuarioRequestDTO.CadastroOuAtualizacao.class)
-            @RequestBody UsuarioRequestDTO dto) {
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public UsuarioResponseDTO atualizarUsuario(
+            @PathVariable Long id, @Valid @RequestBody UsuarioRequestDTO dto) {
         Usuario usuario = usuarioMapper.toEntity(dto);
         usuario.setId(id);
 
@@ -45,8 +41,8 @@ public class UsuarioController {
     }
 
     @PostMapping("/login")
-    public UsuarioResponseDTO loginUsuario(
-            @Valid @RequestBody UsuarioRequestDTO dto) {
+    @ResponseStatus(HttpStatus.CREATED)
+    public UsuarioResponseDTO loginUsuario(@Valid @RequestBody UsuarioRequestDTO dto) {
         Usuario usuario = usuarioMapper.toEntity(dto);
         Usuario login = usuarioService.loginUsuario(usuario);
 
@@ -54,6 +50,7 @@ public class UsuarioController {
     }
 
     @GetMapping("/{id}")
+    @ResponseStatus(HttpStatus.OK)
     public UsuarioResponseDTO buscarUsuarioPorId(
             @PathVariable Long id) {
         Usuario usuario = usuarioService.listarUsuarioPorId(id);
@@ -61,6 +58,7 @@ public class UsuarioController {
     }
 
     @DeleteMapping("/deletar/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deletarUsuario(
             @PathVariable Long id) {
         usuarioService.deletarUsuario(id);

@@ -4,31 +4,24 @@ import com.example.sistemacontrolefinanceiro.exception.SenhaIncorretaException;
 import com.example.sistemacontrolefinanceiro.exception.UsuarioJaExisteException;
 import com.example.sistemacontrolefinanceiro.exception.UsuarioNaoEncontradoException;
 import com.example.sistemacontrolefinanceiro.model.Usuario;
+import com.example.sistemacontrolefinanceiro.repository.RolesRepository;
 import com.example.sistemacontrolefinanceiro.repository.UsuarioRepository;
-import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import java.util.Optional;
+
+@RequiredArgsConstructor
 @Service
 public class UsuarioService {
 
-    private UsuarioRepository usuarioRepository;
-
-
-    public UsuarioService(UsuarioRepository usuarioRepository) {
-        this.usuarioRepository = usuarioRepository;
-
-    }
+    private final UsuarioRepository usuarioRepository;
+    private final RolesRepository rolesRepository;
 
     public Usuario cadastrarUsuario(Usuario usuario) {
         boolean emailJaExistente = usuarioRepository.existsByEmail(usuario.getEmail());
-
         if (emailJaExistente) {
             throw new UsuarioJaExisteException("E-mail já cadastrado!");
-        }
-
-        if (usuario.getSenha() == null || usuario.getSenha().isBlank()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A senha não pode ser vazia!");
         }
         return usuarioRepository.save(usuario);
     }
@@ -47,12 +40,12 @@ public class UsuarioService {
     // Criar um boolean para validar a entrada de login
     public Usuario loginUsuario(Usuario usuario) {
 
-        Usuario usuarioEncontrado = usuarioRepository.findByEmail(usuario.getEmail());
-        if (usuarioEncontrado == null) {
+        Optional<Usuario> usuarioEncontrado = usuarioRepository.findByEmail(usuario.getEmail());
+        if (usuarioEncontrado.isEmpty()) {
             throw new UsuarioNaoEncontradoException("Usuário não encontrado!");
 
-        } else if (usuarioEncontrado.getSenha().equals(usuario.getSenha())) {
-            return usuarioEncontrado;
+        } else if (usuarioEncontrado.get().getSenha().equals(usuario.getSenha())) {
+            return usuarioEncontrado.orElse(null);
 
         } else {
             throw new SenhaIncorretaException("Senha incorreta!");

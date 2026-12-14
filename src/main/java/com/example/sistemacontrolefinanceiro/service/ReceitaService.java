@@ -4,10 +4,11 @@ import com.example.sistemacontrolefinanceiro.model.Receita;
 import com.example.sistemacontrolefinanceiro.model.Usuario;
 import com.example.sistemacontrolefinanceiro.repository.ReceitaRepository;
 import com.example.sistemacontrolefinanceiro.repository.UsuarioRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
-
+@RequiredArgsConstructor
 @Service
 public class ReceitaService {
 
@@ -15,11 +16,6 @@ public class ReceitaService {
     private final ReceitaRepository receitaRepository;
     private final UsuarioRepository usuarioRepository;
 
-    public ReceitaService(ReceitaRepository receitaRepository, UsuarioService usuarioService, UsuarioRepository usuarioRepository) {
-        this.usuarioService = usuarioService;
-        this.receitaRepository = receitaRepository;
-        this.usuarioRepository = usuarioRepository;
-    }
 
     public Receita salvarReceita(Receita receita) {
 
