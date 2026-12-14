@@ -2,10 +2,7 @@ package com.example.sistemacontrolefinanceiro.entity;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import org.jspecify.annotations.Nullable;
 import org.springframework.security.core.GrantedAuthority;
 
@@ -15,6 +12,7 @@ import org.springframework.security.core.GrantedAuthority;
 @NoArgsConstructor
 
 @Entity
+@Builder
 public class RolesEntity implements GrantedAuthority {
 
     @Id
