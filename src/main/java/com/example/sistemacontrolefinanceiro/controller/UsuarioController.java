@@ -1,5 +1,7 @@
 package com.example.sistemacontrolefinanceiro.controller;
 
+import com.example.sistemacontrolefinanceiro.dto.LoginRequestDTO;
+import com.example.sistemacontrolefinanceiro.dto.TokenResponseDTO;
 import com.example.sistemacontrolefinanceiro.dto.UsuarioRequestDTO;
 import com.example.sistemacontrolefinanceiro.dto.UsuarioResponseDTO;
 import com.example.sistemacontrolefinanceiro.mapper.UsuarioMapper;
@@ -21,15 +23,22 @@ public class UsuarioController {
     @PostMapping("/cadastrar")
     @ResponseStatus(HttpStatus.CREATED)
     public UsuarioResponseDTO cadastrarUsuario(
-            @Valid @RequestBody UsuarioRequestDTO dto ) {
+            @Valid @RequestBody UsuarioRequestDTO dto) {
         Usuario usuario = usuarioMapper.toEntity(dto);
         Usuario salvo = usuarioService.cadastrarUsuario(usuario);
 
         return usuarioMapper.toResponse(salvo);
     }
 
+    @PostMapping("/login")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public TokenResponseDTO login(
+            @Valid @RequestBody LoginRequestDTO dto){
+        return usuarioService.loginUsuario(dto);
+    }
+
+
     @PutMapping("/atualizar/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
     public UsuarioResponseDTO atualizarUsuario(
             @PathVariable Long id, @Valid @RequestBody UsuarioRequestDTO dto) {
         Usuario usuario = usuarioMapper.toEntity(dto);
@@ -38,15 +47,6 @@ public class UsuarioController {
         Usuario atualizado = usuarioService.atualizarUsuario(id, usuario);
 
         return usuarioMapper.toResponse(atualizado);
-    }
-
-    @PostMapping("/login")
-    @ResponseStatus(HttpStatus.CREATED)
-    public UsuarioResponseDTO loginUsuario(@Valid @RequestBody UsuarioRequestDTO dto) {
-        Usuario usuario = usuarioMapper.toEntity(dto);
-        Usuario login = usuarioService.loginUsuario(usuario);
-
-        return usuarioMapper.toResponse(login);
     }
 
     @GetMapping("/{id}")

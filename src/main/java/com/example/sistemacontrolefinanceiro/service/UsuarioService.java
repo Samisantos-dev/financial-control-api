@@ -1,5 +1,8 @@
 package com.example.sistemacontrolefinanceiro.service;
 
+import com.example.sistemacontrolefinanceiro.config.TokenProvider;
+import com.example.sistemacontrolefinanceiro.dto.LoginRequestDTO;
+import com.example.sistemacontrolefinanceiro.dto.TokenResponseDTO;
 import com.example.sistemacontrolefinanceiro.entity.RolesEntity;
 import com.example.sistemacontrolefinanceiro.enums.RolesTypEnum;
 import com.example.sistemacontrolefinanceiro.exception.SenhaIncorretaException;
@@ -10,11 +13,15 @@ import com.example.sistemacontrolefinanceiro.repository.RolesRepository;
 import com.example.sistemacontrolefinanceiro.repository.UsuarioRepository;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Optional;
 import java.util.Set;
 
 @RequiredArgsConstructor
@@ -24,6 +31,10 @@ public class UsuarioService {
     private final UsuarioRepository usuarioRepository;
     private final RolesRepository rolesRepository;
     private final PasswordEncoder passwordEncoder;
+    private final AuthenticationManager authenticationManager;
+    private final TokenProvider  tokenProvider;
+    @Value("${jwt.JWT_EXPIRATION}")
+    private long expirationTime;
 
     @Transactional
     public Usuario cadastrarUsuario(Usuario usuario) {
@@ -53,20 +64,18 @@ public class UsuarioService {
         return usuarioRepository.save(usuario);
     }
 
-    // Criar um boolean para validar a entrada de login
-    public Usuario loginUsuario(Usuario usuario) {
+    public TokenResponseDTO loginUsuario(LoginRequestDTO usuario) {
+        try {
+            Authentication authentication = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(usuario.getEmail(), usuario.getSenha())
+            );
+            String token = tokenProvider.gerarToken(authentication);
 
-        Optional<Usuario> usuarioEncontrado = usuarioRepository.findByEmail(usuario.getEmail());
-        if (usuarioEncontrado.isEmpty()) {
-            throw new UsuarioNaoEncontradoException("Usuário não encontrado!");
-
-        } else if (usuarioEncontrado.get().getSenha().equals(usuario.getSenha())) {
-            return usuarioEncontrado.orElse(null);
-
-        } else {
-            throw new SenhaIncorretaException("Senha incorreta!");
+            return new TokenResponseDTO(token,expirationTime);
+        } catch (BadCredentialsException e ){
+                throw new SenhaIncorretaException("Senha incorreta!");
+            }
         }
-    }
 
     public void deletarUsuario(Long id) {
         boolean usuarioExiste = usuarioRepository.existsById(id);
