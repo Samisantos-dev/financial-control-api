@@ -1,8 +1,8 @@
 package com.example.sistemacontrolefinanceiro.mapper;
 
 
-import com.example.sistemacontrolefinanceiro.dto.ReceitaRequestDTO;
-import com.example.sistemacontrolefinanceiro.dto.ReceitaResponseDTO;
+import com.example.sistemacontrolefinanceiro.dto.requestDTO.ReceitaRequestDTO;
+import com.example.sistemacontrolefinanceiro.dto.responseDTO.ReceitaResponseDTO;
 import com.example.sistemacontrolefinanceiro.model.Receita;
 import com.example.sistemacontrolefinanceiro.model.Usuario;
 import org.springframework.stereotype.Component;
@@ -18,7 +18,6 @@ public class ReceitaMapper {
         receita.setData(dto.getData());
 
         Usuario usuario = new Usuario();
-        usuario.setId(dto.getUsuarioId());
         receita.setUsuario(usuario);
 
         return receita;

@@ -1,4 +1,4 @@
-package com.example.sistemacontrolefinanceiro.dto;
+package com.example.sistemacontrolefinanceiro.dto.requestDTO;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -23,7 +23,4 @@ public class ReceitaRequestDTO {
     @NotNull
     private LocalDate data;
 
-    @NotNull
-    @Positive
-    private Long usuarioId;
 }

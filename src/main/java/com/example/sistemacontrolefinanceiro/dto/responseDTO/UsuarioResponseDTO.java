@@ -1,4 +1,4 @@
-package com.example.sistemacontrolefinanceiro.dto;
+package com.example.sistemacontrolefinanceiro.dto.responseDTO;
 
 import lombok.Getter;
 import lombok.Setter;

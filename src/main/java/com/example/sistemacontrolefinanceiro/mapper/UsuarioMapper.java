@@ -1,7 +1,7 @@
 package com.example.sistemacontrolefinanceiro.mapper;
 
-import com.example.sistemacontrolefinanceiro.dto.UsuarioRequestDTO;
-import com.example.sistemacontrolefinanceiro.dto.UsuarioResponseDTO;
+import com.example.sistemacontrolefinanceiro.dto.requestDTO.UsuarioRequestDTO;
+import com.example.sistemacontrolefinanceiro.dto.responseDTO.UsuarioResponseDTO;
 import com.example.sistemacontrolefinanceiro.model.Usuario;
 import org.springframework.stereotype.Component;
 

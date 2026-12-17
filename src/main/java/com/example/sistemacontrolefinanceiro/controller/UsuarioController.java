@@ -1,9 +1,9 @@
 package com.example.sistemacontrolefinanceiro.controller;
 
-import com.example.sistemacontrolefinanceiro.dto.LoginRequestDTO;
-import com.example.sistemacontrolefinanceiro.dto.TokenResponseDTO;
-import com.example.sistemacontrolefinanceiro.dto.UsuarioRequestDTO;
-import com.example.sistemacontrolefinanceiro.dto.UsuarioResponseDTO;
+import com.example.sistemacontrolefinanceiro.dto.requestDTO.LoginRequestDTO;
+import com.example.sistemacontrolefinanceiro.dto.responseDTO.TokenResponseDTO;
+import com.example.sistemacontrolefinanceiro.dto.requestDTO.UsuarioRequestDTO;
+import com.example.sistemacontrolefinanceiro.dto.responseDTO.UsuarioResponseDTO;
 import com.example.sistemacontrolefinanceiro.mapper.UsuarioMapper;
 import com.example.sistemacontrolefinanceiro.model.Usuario;
 import com.example.sistemacontrolefinanceiro.service.UsuarioService;
@@ -11,6 +11,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.yaml.snakeyaml.events.Event;
 
 @RestController
 @RequestMapping("/usuarios")
@@ -33,18 +34,18 @@ public class UsuarioController {
     @PostMapping("/login")
     @ResponseStatus(HttpStatus.ACCEPTED)
     public TokenResponseDTO login(
-            @Valid @RequestBody LoginRequestDTO dto){
+            @Valid @RequestBody LoginRequestDTO dto) {
         return usuarioService.loginUsuario(dto);
     }
 
 
-    @PutMapping("/atualizar/{id}")
+    @PutMapping("/atualizar")
     public UsuarioResponseDTO atualizarUsuario(
-            @PathVariable Long id, @Valid @RequestBody UsuarioRequestDTO dto) {
-        Usuario usuario = usuarioMapper.toEntity(dto);
-        usuario.setId(id);
+            @Valid @RequestBody UsuarioRequestDTO dto) {
 
-        Usuario atualizado = usuarioService.atualizarUsuario(id, usuario);
+        Usuario usuario = usuarioMapper.toEntity(dto);
+
+        Usuario atualizado = usuarioService.atualizarUsuario(usuario);
 
         return usuarioMapper.toResponse(atualizado);
     }

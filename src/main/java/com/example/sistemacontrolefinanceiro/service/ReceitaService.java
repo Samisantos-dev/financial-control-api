@@ -1,11 +1,14 @@
 package com.example.sistemacontrolefinanceiro.service;
 
+import com.example.sistemacontrolefinanceiro.exception.UsuarioNaoEncontradoException;
 import com.example.sistemacontrolefinanceiro.model.Receita;
 import com.example.sistemacontrolefinanceiro.model.Usuario;
 import com.example.sistemacontrolefinanceiro.repository.ReceitaRepository;
 import com.example.sistemacontrolefinanceiro.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 @RequiredArgsConstructor
@@ -18,29 +21,41 @@ public class ReceitaService {
 
 
     public Receita salvarReceita(Receita receita) {
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
 
-        Usuario usuario = usuarioService.listarUsuarioPorId(receita.getUsuario().getId());
+        String email = authentication.getName();
+
+        Usuario usuario = usuarioRepository.findByEmail(email)
+                .orElseThrow(() -> new UsuarioNaoEncontradoException(email));
+
         receita.setUsuario(usuario);
 
         return receitaRepository.save(receita);
     }
 
-    public Receita atualizarReceita(Long usuarioId, Long receitaId, Receita dadosNovos) {
-        if (usuarioId == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "nome do usuário é obrigatório");
-        }
+    public Receita atualizarReceita(Long receitaId, Receita dadosNovos) {
+
         if (receitaId == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "ID da receita é obrigatório");
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "ID da receita é obrigatório");
         }
+
         if (dadosNovos == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Dados da receita são obrigatórios");
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Dados da receita são obrigatórios");
         }
 
-        if (!usuarioRepository.existsById(usuarioId)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario nao encontrado");
-        }
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
 
-        Receita receitaExistente = receitaRepository.findByIdAndUsuarioId(receitaId, usuarioId)
+        String email = authentication.getName();
+
+        Usuario usuario = usuarioRepository.findByEmail(email)
+                .orElseThrow(() -> new UsuarioNaoEncontradoException(email));
+
+        Receita receitaExistente = receitaRepository
+                .findByIdAndUsuarioId(receitaId, usuario.getId())
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Receita não encontrada"));
 

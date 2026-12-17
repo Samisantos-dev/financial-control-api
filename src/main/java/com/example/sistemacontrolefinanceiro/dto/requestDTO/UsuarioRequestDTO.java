@@ -1,4 +1,4 @@
-package com.example.sistemacontrolefinanceiro.dto;
+package com.example.sistemacontrolefinanceiro.dto.requestDTO;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -11,7 +11,7 @@ import lombok.Setter;
 @Setter
 public class UsuarioRequestDTO {
 
-        @NotBlank
+        @NotBlank(message =  "nome obrigatorio")
         private String nome;
 
         @NotNull
