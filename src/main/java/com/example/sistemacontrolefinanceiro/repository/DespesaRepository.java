@@ -8,13 +8,12 @@ import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface DespesaRepository extends JpaRepository<Despesa, Long> {
 
     List<Despesa> findByUsuarioId(Long usuarioId);
+    Optional<Despesa> findByIdAndUsuarioId(Long id, Long usuarioId);
 
-    // Soma as despesas do usuário; COALESCE retorna zero quando não há despesas.
-    @Query("SELECT COALESCE(SUM(d.valor), 0) FROM Despesa d WHERE d.usuario.id = :usuarioId")
-    BigDecimal somarValoresPorUsuarioId(@Param("usuarioId") Long usuarioId);
 }

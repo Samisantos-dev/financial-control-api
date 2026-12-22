@@ -1,11 +1,16 @@
 package com.example.sistemacontrolefinanceiro.service;
 
 import com.example.sistemacontrolefinanceiro.exception.DespesaNaoEncontradaException;
+import com.example.sistemacontrolefinanceiro.exception.UsuarioNaoEncontradoException;
 import com.example.sistemacontrolefinanceiro.enums.StatusPagamentoEnum;
 import com.example.sistemacontrolefinanceiro.model.Despesa;
+import com.example.sistemacontrolefinanceiro.model.Usuario;
 import com.example.sistemacontrolefinanceiro.repository.DespesaRepository;
+import com.example.sistemacontrolefinanceiro.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -13,83 +18,128 @@ import org.springframework.web.server.ResponseStatusException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Objects;
 
 @RequiredArgsConstructor
 @Service
 public class DespesaService {
 
+    private final DespesaRepository despesaRepository;
+    private final UsuarioRepository usuarioRepository;
 
-    //Onde Ocorre toda a regra de negocio
-    private DespesaRepository despesaRepository;
-    private UsuarioService usuarioService;
-
+    @Transactional
     public Despesa salvarDespesa(Despesa despesa) {
-        if (despesa.getUsuario() == null || despesa.getUsuario().getId() == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Usuario da despesa deve ser informado");
+        if (despesa == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Dados da despesa são obrigatórios");
         }
-        validarDataVencimento(despesa);
 
-        usuarioService.listarUsuarioPorId(despesa.getUsuario().getId());
+        validarDataVencimento(despesa);
+        despesa.setUsuario(obterUsuarioAutenticado());
         atualizarStatusPagamento(despesa);
         return despesaRepository.save(despesa);
     }
 
+    @Transactional
     public Despesa atualizarDespesa(Despesa despesa) {
-        if (despesa.getId() == null ) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Id da despesa precisa ser informada");
-        }
-
-        if (despesa.getUsuario() == null || despesa.getUsuario().getId() == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Usuario da despesa deve ser informado");
+        if (despesa == null || despesa.getId() == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "ID e dados da despesa são obrigatórios");
         }
 
         validarDataVencimento(despesa);
+        Usuario usuario = obterUsuarioAutenticado();
 
-        Despesa existente = despesaRepository.findById(despesa.getId())
+        Despesa existente = despesaRepository
+                .findByIdAndUsuarioId(despesa.getId(), usuario.getId())
                 .orElseThrow(() -> new DespesaNaoEncontradaException("Despesa não encontrada!"));
         if (despesa.getStatusPagamentoEnum() == null
                 && existente.getStatusPagamentoEnum() == StatusPagamentoEnum.PAGO) {
-            despesa.setStatusPagamentoEnum(StatusPagamentoEnum.PAGO);
+            existente.setStatusPagamentoEnum(StatusPagamentoEnum.PAGO);
         }
 
-        usuarioService.listarUsuarioPorId(despesa.getUsuario().getId());
-        atualizarStatusPagamento(despesa);
-        return despesaRepository.save(despesa);
-    }
-
-    public void remover(Despesa despesa) {
-        boolean despesaExiste = despesaRepository.existsById(despesa.getId());
-        if (!despesaExiste) {
-            throw new DespesaNaoEncontradaException("Despesa não encontrada!");
+        existente.setValor(despesa.getValor());
+        existente.setDescricao(despesa.getDescricao());
+        existente.setData(despesa.getData());
+        existente.setDataVencimento(despesa.getDataVencimento());
+        existente.setCategoriaEnum(despesa.getCategoriaEnum());
+        existente.setFormaPagamentoEnum(despesa.getFormaPagamentoEnum());
+        if (despesa.getStatusPagamentoEnum() != null) {
+            existente.setStatusPagamentoEnum(despesa.getStatusPagamentoEnum());
         }
-        despesaRepository.deleteById(despesa.getId());
+
+        atualizarStatusPagamento(existente);
+        return despesaRepository.save(existente);
     }
 
-
-    //Estuda pq disso
     @Transactional
-    public List<Despesa> listarDespesas(long usuarioId) {
-        usuarioService.listarUsuarioPorId(usuarioId);
-        List<Despesa> despesas = despesaRepository.findByUsuarioId(usuarioId);
+    public void remover(Despesa despesa) {
+        if (despesa == null || despesa.getId() == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "ID da despesa é obrigatório");
+        }
+
+        Usuario usuario = obterUsuarioAutenticado();
+        Despesa existente = despesaRepository
+                .findByIdAndUsuarioId(despesa.getId(), usuario.getId())
+                .orElseThrow(() -> new DespesaNaoEncontradaException("Despesa não encontrada!"));
+        despesaRepository.delete(existente);
+    }
+
+    @Transactional
+    public List<Despesa> listarDespesas(Long usuarioId) {
+        Usuario usuario = obterUsuarioSolicitado(usuarioId);
+        List<Despesa> despesas = despesaRepository.findByUsuarioId(usuario.getId());
         despesas.forEach(this::atualizarStatusPagamento);
         return despesas;
     }
 
+    @Transactional(readOnly = true)
     public BigDecimal calcularTotalDespesas(Long usuarioId) {
-        usuarioService.listarUsuarioPorId(usuarioId);
-        return despesaRepository.somarValoresPorUsuarioId(usuarioId);
-
+        Usuario usuario = obterUsuarioSolicitado(usuarioId);
+        return despesaRepository.somarValoresPorUsuarioId(usuario.getId());
     }
 
     @Transactional
     public Despesa buscarPorId(Long id) {
-        boolean despesaExiste = despesaRepository.existsById(id);
-        if (!despesaExiste) {
-            throw new DespesaNaoEncontradaException("Despesa não encontrada!");
+        if (id == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "ID da despesa é obrigatório");
         }
-        Despesa despesa = despesaRepository.findById(id).get();
+
+        Usuario usuario = obterUsuarioAutenticado();
+        Despesa despesa = despesaRepository.findByIdAndUsuarioId(id, usuario.getId())
+                .orElseThrow(() -> new DespesaNaoEncontradaException("Despesa não encontrada!"));
         atualizarStatusPagamento(despesa);
         return despesa;
+    }
+
+    private Usuario obterUsuarioSolicitado(Long usuarioId) {
+        if (usuarioId == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "ID do usuário é obrigatório");
+        }
+
+        Usuario usuario = obterUsuarioAutenticado();
+        if (!Objects.equals(usuario.getId(), usuarioId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "Você não pode acessar as despesas de outro usuário");
+        }
+        return usuario;
+    }
+
+    private Usuario obterUsuarioAutenticado() {
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !authentication.isAuthenticated()
+                || "anonymousUser".equals(authentication.getName())) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED, "Usuário não autenticado");
+        }
+
+        String email = authentication.getName();
+        return usuarioRepository.findByEmail(email)
+                .orElseThrow(() -> new UsuarioNaoEncontradoException(email));
     }
 
     private void validarDataVencimento(Despesa despesa) {

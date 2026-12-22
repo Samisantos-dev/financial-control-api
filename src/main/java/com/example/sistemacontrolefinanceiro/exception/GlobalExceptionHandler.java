@@ -55,14 +55,14 @@ import java.util.stream.Collectors;
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
         }
 
-        @ExceptionHandler(IdNaoExisteException.class)
-        public ResponseEntity<String> tratarIdNaoExiste(IdNaoExisteException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(e.getMessage());
-        }
         @ExceptionHandler(ReceitaNaoEncontradaException.class)
         public  ResponseEntity<String> tratarReceitaNaoExiste (ReceitaNaoEncontradaException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(e.getMessage());
+        }
+        @ExceptionHandler (EmailJaCadastradoException.class)
+        public ResponseEntity<String> tratarEmailJaCadastrado(EmailJaCadastradoException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
                     .body(e.getMessage());
         }
     }

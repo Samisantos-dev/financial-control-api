@@ -17,3 +17,4 @@ spring:
 jwt:
   JWT_EXPIRATION: ${JWT_EXPIRATION:900000}
 
+

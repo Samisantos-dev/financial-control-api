@@ -10,8 +10,8 @@ import com.example.sistemacontrolefinanceiro.service.UsuarioService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.yaml.snakeyaml.events.Event;
 
 @RestController
 @RequestMapping("/usuarios")
@@ -37,31 +37,16 @@ public class UsuarioController {
             @Valid @RequestBody LoginRequestDTO dto) {
         return usuarioService.loginUsuario(dto);
     }
-
-
-    @PutMapping("/atualizar")
-    public UsuarioResponseDTO atualizarUsuario(
-            @Valid @RequestBody UsuarioRequestDTO dto) {
-
-        Usuario usuario = usuarioMapper.toEntity(dto);
-
-        Usuario atualizado = usuarioService.atualizarUsuario(usuario);
-
-        return usuarioMapper.toResponse(atualizado);
+    @PutMapping ("/Atualizar")// mantenha o caminho que você já usa
+    public ResponseEntity<UsuarioResponseDTO> atualizar(
+            @Valid @RequestBody UsuarioRequestDTO dados) {
+        return ResponseEntity.ok(usuarioService.atualizarUsuario(dados));
     }
 
-    @GetMapping("/{id}")
-    @ResponseStatus(HttpStatus.OK)
-    public UsuarioResponseDTO buscarUsuarioPorId(
-            @PathVariable Long id) {
-        Usuario usuario = usuarioService.listarUsuarioPorId(id);
-        return usuarioMapper.toResponse(usuario);
-    }
-
-    @DeleteMapping("/deletar/{id}")
+    @DeleteMapping({"/deletar/{id}", "/{id}"})
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deletarUsuario(
-            @PathVariable Long id) {
+            @PathVariable("id") Long id) {
         usuarioService.deletarUsuario(id);
     }
 }

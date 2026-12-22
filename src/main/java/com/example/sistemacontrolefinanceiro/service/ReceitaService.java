@@ -10,32 +10,30 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+
 @RequiredArgsConstructor
 @Service
 public class ReceitaService {
 
-    private final UsuarioService usuarioService;
     private final ReceitaRepository receitaRepository;
     private final UsuarioRepository usuarioRepository;
 
-
+    @Transactional
     public Receita salvarReceita(Receita receita) {
-        Authentication authentication =
-                SecurityContextHolder.getContext().getAuthentication();
+        if (receita == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Dados da receita são obrigatórios");
+        }
 
-        String email = authentication.getName();
-
-        Usuario usuario = usuarioRepository.findByEmail(email)
-                .orElseThrow(() -> new UsuarioNaoEncontradoException(email));
-
+        Usuario usuario = obterUsuarioAutenticado();
         receita.setUsuario(usuario);
-
         return receitaRepository.save(receita);
     }
 
+    @Transactional
     public Receita atualizarReceita(Long receitaId, Receita dadosNovos) {
-
         if (receitaId == null) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST, "ID da receita é obrigatório");
@@ -46,13 +44,7 @@ public class ReceitaService {
                     HttpStatus.BAD_REQUEST, "Dados da receita são obrigatórios");
         }
 
-        Authentication authentication =
-                SecurityContextHolder.getContext().getAuthentication();
-
-        String email = authentication.getName();
-
-        Usuario usuario = usuarioRepository.findByEmail(email)
-                .orElseThrow(() -> new UsuarioNaoEncontradoException(email));
+        Usuario usuario = obterUsuarioAutenticado();
 
         Receita receitaExistente = receitaRepository
                 .findByIdAndUsuarioId(receitaId, usuario.getId())
@@ -64,5 +56,20 @@ public class ReceitaService {
         receitaExistente.setData(dadosNovos.getData());
 
         return receitaRepository.save(receitaExistente);
+    }
+
+    private Usuario obterUsuarioAutenticado() {
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null || !authentication.isAuthenticated()
+                || "anonymousUser".equals(authentication.getName())) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED, "Usuário não autenticado");
+        }
+
+        String email = authentication.getName();
+        return usuarioRepository.findByEmail(email)
+                .orElseThrow(() -> new UsuarioNaoEncontradoException(email));
     }
 }
