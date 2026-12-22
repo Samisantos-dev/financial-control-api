@@ -48,9 +48,11 @@ public class DespesaController {
 
     @GetMapping("/usuarios/{usuarioId}/")
     @ResponseStatus(HttpStatus.ACCEPTED)
-    public List<Despesa> listar(
+    public List<DespesaResponseDTO> listar(
             @PathVariable Long usuarioId) {
-        return despesaService.listarDespesas(usuarioId);
+        return despesaService.listarDespesas(usuarioId).stream()
+                .map(despesaMapper::toResponse)
+                .toList();
     }
 
     @GetMapping("/usuarios/{usuarioId}/total")
@@ -62,9 +64,9 @@ public class DespesaController {
 
     @GetMapping("/despesas/{id}")
     @ResponseStatus(HttpStatus.ACCEPTED)
-    public Despesa buscarDespesaPorId(
+    public DespesaResponseDTO buscarDespesaPorId(
             @PathVariable Long id) {
-        return despesaService.buscarPorId(id);
+        return despesaMapper.toResponse(despesaService.buscarPorId(id));
     }
 
     @DeleteMapping("/remover")
