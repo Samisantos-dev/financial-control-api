@@ -42,3 +42,6 @@ rotas exigem `Authorization: Bearer <token>`.
 
 O mapeamento da arquitetura, contratos da API e melhorias pendentes está em
 [Documentacao.md](Documentacao.md).
+
+O prompt pronto para criar o front-end está em
+[PROMPT_FRONTEND.md](PROMPT_FRONTEND.md).

@@ -83,6 +83,7 @@ retornam `DespesaResponseDTO`, sem serializar o objeto `Usuario`.
 | `PUT /despesas/atualizar/{id}` | Atualiza despesa própria |
 | `GET /despesas/usuarios/{usuarioid}/` | Lista despesas próprias em DTO |
 | `GET /despesas/usuarios/{usuarioid}/total` | Retorna soma decimal |
+| `GET /despesas/usuarios/{usuarioid}/total-mes?mes=YYYY-MM` | Retorna soma das despesas no mês |
 | `GET /despesas/despesas/{id}` | Busca despesa própria em DTO |
 | `DELETE /despesas/remover` | Recebe `{ "id": 1 }` no corpo e remove despesa própria |
 
@@ -99,10 +100,17 @@ ignorando o ID de proprietário fornecido no request.
 | `PUT /receita/atualizar/{id}` | Atualiza receita própria |
 | `GET /receita/usuarios/{usuarioid}` | Lista receitas próprias em DTO |
 | `GET /receita/usuarios/{usuarioid}/total` | Retorna soma decimal; zero quando não há receitas |
+| `GET /receita/usuarios/{usuarioid}/total-mes?mes=YYYY-MM` | Retorna soma das receitas no mês |
 | `GET /receita/{id}` | Busca receita própria em DTO |
 | `DELETE /receita/{id}` | Remove receita própria; resposta `204` |
 
 Request de receita: `{ "descricao": "...", "valor": 100.00, "data": "YYYY-MM-DD" }`.
+
+### Resumo do dashboard — `/dashboard`
+
+`GET /dashboard/usuarios/{usuarioId}/resumo?mes=YYYY-MM` retorna o saldo total,
+as receitas e despesas do mês informado e o percentual de despesas em relação
+às receitas. Os cálculos são feitos pelo backend e a rota exige autenticação.
 O proprietário vem do token, não do request. A resposta inclui `usuarioId`,
 mas não serializa a entidade completa.
 
