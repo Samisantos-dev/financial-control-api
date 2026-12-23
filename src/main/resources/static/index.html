@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Controle suas receitas e despesas pessoais.">
+  <title>Meu Financeiro</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <a class="marca" href="/">Meu Financeiro</a>
+    <nav id="nav-app" hidden>
+      <a href="#resumo">Resumo</a>
+      <a href="#transacoes">Transações</a>
+      <a href="#adicionar">Adicionar</a>
+    </nav>
+    <div class="conta" id="conta" hidden>
+      <span id="nome-usuario"></span>
+      <button id="sair" type="button">Sair</button>
+    </div>
+  </header>
+
+  <main id="tela-autenticacao" class="auth-main">
+    <section class="painel auth-panel" aria-labelledby="auth-titulo">
+      <p class="eyebrow">CONTROLE FINANCEIRO PESSOAL</p>
+      <h1 id="auth-titulo">Organize seu dinheiro com clareza.</h1>
+      <p class="auth-intro">Entre para acompanhar suas receitas e despesas.</p>
+      <div class="auth-tabs" role="group" aria-label="Acesso à conta">
+        <button id="tab-login" class="auth-tab active" type="button" aria-pressed="true">Entrar</button>
+        <button id="tab-cadastro" class="auth-tab" type="button" aria-pressed="false">Criar conta</button>
+      </div>
+      <form id="form-auth">
+        <label id="campo-nome" hidden>
+          Nome
+          <input id="auth-nome" name="nome" autocomplete="name" maxlength="100">
+        </label>
+        <label>
+          E-mail
+          <input id="auth-email" name="email" type="email" autocomplete="email" required>
+        </label>
+        <label>
+          Senha
+          <input id="auth-senha" name="senha" type="password" autocomplete="current-password" minlength="8" required>
+        </label>
+        <button id="auth-submit" class="principal" type="submit">Entrar</button>
+      </form>
+      <p id="auth-aviso" class="mensagem" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <main id="tela-app" hidden>
+    <section id="resumo" aria-label="Resumo financeiro">
+      <article class="saldo">
+        <h2>Saldo atual</h2>
+        <strong id="valor-saldo">R$ 0,00</strong>
+        <div class="barra" aria-hidden="true"><span id="barra-saldo"></span></div>
+        <p>Receitas menos despesas</p>
+      </article>
+      <article>
+        <h2>Receitas do mês</h2>
+        <strong id="valor-receitas" class="receita">R$ 0,00</strong>
+      </article>
+      <article>
+        <h2>Despesas do mês</h2>
+        <strong id="valor-despesas" class="despesa">R$ 0,00</strong>
+      </article>
+    </section>
+
+    <section class="painel" id="transacoes" aria-labelledby="titulo-transacoes">
+      <div class="topo">
+        <h2 id="titulo-transacoes">Transações</h2>
+        <div class="filtros" role="group" aria-label="Filtrar transações">
+          <button type="button" data-filtro="todas" aria-pressed="true">Todas</button>
+          <button type="button" data-filtro="receita" aria-pressed="false">Receitas</button>
+          <button type="button" data-filtro="despesa" aria-pressed="false">Despesas</button>
+        </div>
+      </div>
+      <p id="lista-vazia" class="vazio" hidden>Nenhuma transação encontrada.</p>
+      <ul id="lista-transacoes" aria-live="polite"></ul>
+    </section>
+
+    <aside class="painel" id="adicionar">
+      <h2>Nova transação</h2>
+      <form id="form-transacao">
+        <fieldset>
+          <legend>Tipo</legend>
+          <label>
+            <input type="radio" name="tipo" value="despesa" checked>
+            <span>Despesa</span>
+          </label>
+          <label>
+            <input type="radio" name="tipo" value="receita">
+            <span>Receita</span>
+          </label>
+        </fieldset>
+        <label>
+          Descrição
+          <input name="descricao" type="text" placeholder="Ex.: Supermercado" maxlength="120" required>
+        </label>
+        <label>
+          Valor (R$)
+          <input name="valor" type="number" min="0.01" step="0.01" placeholder="0,00" required>
+        </label>
+        <label>
+          Data
+          <input name="data" type="date" required>
+        </label>
+        <div id="campos-despesa">
+          <label>
+            Status do pagamento
+            <select name="statusPagamentoEnum" required>
+              <option value="PENDENTE">Pendente</option>
+              <option value="PAGO">Pago</option>
+              <option value="ATRASADO">Atrasado</option>
+            </select>
+          </label>
+          <label>
+            Categoria
+            <select name="categoriaEnum" required>
+              <option value="ALIMENTACAO">Alimentação</option>
+              <option value="TRANSPORTE">Transporte</option>
+              <option value="SAUDE">Saúde</option>
+              <option value="EDUCACAO">Educação</option>
+              <option value="LAZER">Lazer</option>
+              <option value="MORADIA">Moradia</option>
+            </select>
+          </label>
+          <label>
+            Forma de pagamento
+            <select name="formaPagamentoEnum" required>
+              <option value="PIX">Pix</option>
+              <option value="CARTAO_DEBITO">Cartão de débito</option>
+              <option value="CARTAO_CREDITO">Cartão de crédito</option>
+            </select>
+          </label>
+        </div>
+        <button class="principal" type="submit">Adicionar transação</button>
+      </form>
+      <p id="aviso" role="status" aria-live="polite"></p>
+    </aside>
+  </main>
+
+  <footer>Conectado à API Meu Financeiro.</footer>
+</body>
+</html>

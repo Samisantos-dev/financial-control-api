@@ -37,6 +37,7 @@ public class SecurityConfig {
                         )
                 )
                 .authorizeHttpRequests(authorizeRequests -> authorizeRequests
+                        .requestMatchers("/", "/index.html", "/style.css", "/app.js").permitAll()
                         .requestMatchers(HttpMethod.POST, "/usuarios/cadastrar").permitAll()
                         .requestMatchers(HttpMethod.POST, "/usuarios/login").permitAll()
                         .requestMatchers(HttpMethod.PUT, "/usuarios/atualizar").permitAll()
