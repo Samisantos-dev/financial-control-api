@@ -13,6 +13,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Objects;
+
 @RequiredArgsConstructor
 @Service
 public class ReceitaService {
@@ -30,6 +34,31 @@ public class ReceitaService {
         Usuario usuario = obterUsuarioAutenticado();
         receita.setUsuario(usuario);
         return receitaRepository.save(receita);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Receita> listarReceitas(Long usuarioId) {
+        Usuario usuario = obterUsuarioSolicitado(usuarioId);
+        return receitaRepository.findByUsuarioId(usuario.getId());
+    }
+
+    @Transactional(readOnly = true)
+    public BigDecimal calcularTotalReceitas(Long usuarioId) {
+        Usuario usuario = obterUsuarioSolicitado(usuarioId);
+        return receitaRepository.somarValoresPorUsuarioId(usuario.getId());
+    }
+
+    @Transactional(readOnly = true)
+    public Receita buscarPorId(Long receitaId) {
+        if (receitaId == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "ID da receita é obrigatório");
+        }
+
+        Usuario usuario = obterUsuarioAutenticado();
+        return receitaRepository.findByIdAndUsuarioId(receitaId, usuario.getId())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Receita não encontrada"));
     }
 
     @Transactional
@@ -56,6 +85,34 @@ public class ReceitaService {
         receitaExistente.setData(dadosNovos.getData());
 
         return receitaRepository.save(receitaExistente);
+    }
+
+    @Transactional
+    public void removerReceita(Long receitaId) {
+        if (receitaId == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "ID da receita é obrigatório");
+        }
+
+        Usuario usuario = obterUsuarioAutenticado();
+        Receita receita = receitaRepository.findByIdAndUsuarioId(receitaId, usuario.getId())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Receita não encontrada"));
+        receitaRepository.delete(receita);
+    }
+
+    private Usuario obterUsuarioSolicitado(Long usuarioId) {
+        if (usuarioId == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "ID do usuário é obrigatório");
+        }
+
+        Usuario usuario = obterUsuarioAutenticado();
+        if (!Objects.equals(usuario.getId(), usuarioId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "Você não pode acessar as receitas de outro usuário");
+        }
+        return usuario;
     }
 
     private Usuario obterUsuarioAutenticado() {

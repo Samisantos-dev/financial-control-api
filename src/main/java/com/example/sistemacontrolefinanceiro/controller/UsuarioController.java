@@ -37,7 +37,13 @@ public class UsuarioController {
             @Valid @RequestBody LoginRequestDTO dto) {
         return usuarioService.loginUsuario(dto);
     }
-    @PutMapping ("/Atualizar")// mantenha o caminho que você já usa
+
+    @GetMapping("/me")
+    public UsuarioResponseDTO usuarioAutenticado() {
+        return usuarioMapper.toResponse(usuarioService.buscarUsuarioAutenticado());
+    }
+
+    @PutMapping("/atualizar")
     public ResponseEntity<UsuarioResponseDTO> atualizar(
             @Valid @RequestBody UsuarioRequestDTO dados) {
         return ResponseEntity.ok(usuarioService.atualizarUsuario(dados));

@@ -11,6 +11,9 @@ import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
+import java.util.List;
+
 // Controller: recebe as requisições HTTP e devolve as respostas.
 // Não tem regra de negócio, só repassa o trabalho para o Categoria.
 
@@ -45,5 +48,30 @@ public class ReceitaController {
                 receitaService.atualizarReceita(id, dadosNovos);
 
         return receitaMapper.toResponse(receitaAtualizada);
+    }
+
+    @GetMapping("/usuarios/{usuarioid}")
+    public List<ReceitaResponseDTO> listarReceitas(
+            @PathVariable("usuarioid") Long usuarioId) {
+        return receitaService.listarReceitas(usuarioId).stream()
+                .map(receitaMapper::toResponse)
+                .toList();
+    }
+
+    @GetMapping("/usuarios/{usuarioid}/total")
+    public BigDecimal calcularTotalReceitas(
+            @PathVariable("usuarioid") Long usuarioId) {
+        return receitaService.calcularTotalReceitas(usuarioId);
+    }
+
+    @GetMapping("/{id}")
+    public ReceitaResponseDTO buscarReceitaPorId(@PathVariable Long id) {
+        return receitaMapper.toResponse(receitaService.buscarPorId(id));
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void removerReceita(@PathVariable Long id) {
+        receitaService.removerReceita(id);
     }
 }

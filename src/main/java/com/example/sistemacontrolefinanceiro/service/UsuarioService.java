@@ -60,6 +60,22 @@ public class UsuarioService {
         return usuarioRepository.save(usuario);
     }
 
+    @Transactional(readOnly = true)
+    public Usuario buscarUsuarioAutenticado() {
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null || !authentication.isAuthenticated()
+                || "anonymousUser".equals(authentication.getName())) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED, "Usuário não autenticado");
+        }
+
+        return usuarioRepository.findByEmail(authentication.getName())
+                .orElseThrow(() -> new UsuarioNaoEncontradoException(
+                        "Usuário não encontrado"));
+    }
+
     @Transactional
     public UsuarioResponseDTO atualizarUsuario(UsuarioRequestDTO dadosNovos) {
 
@@ -91,6 +107,7 @@ public class UsuarioService {
         Usuario salvo = usuarioRepository.save(usuarioExistente);
 
         UsuarioResponseDTO resposta = new UsuarioResponseDTO();
+        resposta.setId(salvo.getId());
         resposta.setNome(salvo.getNome());
         resposta.setEmail(salvo.getEmail());
         return resposta;

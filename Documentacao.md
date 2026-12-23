@@ -1,371 +1,169 @@
-# Sistema de Controle Financeiro Pessoal
+# Mapeamento do projeto e prioridades
 
-API REST de estudo para registrar usuários, despesas e receitas. O projeto está
-em desenvolvimento e usa Java, Spring Boot, Maven, Spring Data JPA e
-PostgreSQL.
+## Resumo
 
-## Estado atual
+Este repositório contém o back-end de uma API REST para controle financeiro
+pessoal. Não há aplicação front-end no projeto. O sistema oferece cadastro e
+login, despesas, receitas e proteção de dados por usuário autenticado.
 
-- **Usuários:** cadastro, atualização, login, busca por ID e exclusão.
-- **Despesas:** criação, atualização, remoção, consulta por ID, listagem por
-  usuário e cálculo do total por usuário.
-- **Receitas:** somente cadastro.
-- **Categorias:** representadas por `CategoriaEnum`; não há entidade ou
-  controller de categorias.
-- **Segurança:** `SecurityConfig` está vazio. Login compara senhas em texto
-  puro; ainda não há autenticação/autorização com Spring Security nem BCrypt.
-- **Testes:** há testes de contexto, unitários do controller de usuários,
-  requisições HTTP com MockMvc e validação/tratamento de erros.
-- **Pagamento de despesas:** a entidade e os DTOs incluem forma, status e data
-  de vencimento. O `DespesaService` preserva `PAGO`; para os demais status,
-  calcula `PENDENTE` ou `ATRASADO` conforme a data de vencimento.
-- **Orçamento:** ainda não implementado.
+**Stack:** Java 21, Spring Boot 4.1.1, Spring Web, Spring Data JPA/Hibernate,
+PostgreSQL, Jakarta Validation, Spring Security, JWT, BCrypt, Maven e Lombok.
+O `pom.xml` também configura Kotlin, mas não há fontes Kotlin na aplicação.
 
-## Tecnologias
-
-| Tecnologia | Uso |
-|---|---|
-| Java 21 | Linguagem principal declarada no `pom.xml` |
-| Spring Boot 4.1.1 | Aplicação e API REST |
-| Spring Web | Controllers e endpoints HTTP |
-| Spring Data JPA | Persistência e repositories |
-| Jakarta Validation | Restrições de validação |
-| PostgreSQL | Banco de dados |
-| Maven | Dependências e build |
-| Lombok | Getters, setters e construtores |
-| Spring Boot Test / JUnit | Testes |
-
-O `pom.xml` também configura dependências e plugin do Kotlin, embora o código
-da aplicação listado neste documento esteja em Java.
-
-## Arquitetura
-
-O fluxo principal é:
+## Arquitetura e estrutura
 
 ```text
-Requisição HTTP -> Controller -> Service -> Repository -> PostgreSQL
-                       |            |
-                       DTO       regras de negócio
-                       |
-                    Mapper <-> Model/Entity
+HTTP -> Controller -> Service -> Repository -> PostgreSQL
+             |           |
+            DTO      regras de negócio
+             |
+           Mapper <-> Model/Entity
 ```
 
-- **Controller:** recebe parâmetros e corpos HTTP, chama o service e define o
-  formato da resposta.
-- **Service:** concentra operações e regras de negócio, como verificar se o
-  usuário existe antes de associar uma despesa.
-- **Repository:** abstrai operações de banco com `JpaRepository` e consultas
-  derivadas ou JPQL.
-- **Model:** entidades JPA persistidas no banco.
-- **DTO:** formatos específicos de entrada e saída da API; evitam expor
-  diretamente alguns campos das entidades.
-- **Mapper:** converte DTOs em entidades e entidades em DTOs.
-- **Exception:** exceções específicas e tratamento centralizado em
-  `GlobalExceptionHandler`.
+Pacote-base: `com.example.sistemacontrolefinanceiro`.
 
-## Estrutura do código
-
-Pacote base: `com.example.sistemacontrolefinanceiro`
-
-```text
-src/main/java/com/example/sistemacontrolefinanceiro/
-├── config/
-│   └── SecurityConfig.java
-├── controller/
-│   ├── DespesaController.java
-│   ├── ReceitaController.java
-│   └── UsuarioController.java
-├── dto/
-│   ├── DespesaRequestDTO.java
-│   ├── DespesaResponseDTO.java
-│   ├── ReceitaRequestDTO.java
-│   ├── ReceitaResponseDTO.java
-│   ├── UsuarioRequestDTO.java
-│   └── UsuarioResponseDTO.java
-├── enums/
-│   ├── CategoriaEnum.java
-│   ├── FormaPagamentoEnum.java
-│   └── StatusPagamentoEnum.java
-├── exception/
-│   ├── DespesaNaoEncontradaException.java
-│   ├── GlobalExceptionHandler.java
-│   ├── IdNaoExisteException.java
-│   ├── SenhaIncorretaException.java
-│   ├── UsuarioJaExisteException.java
-│   └── UsuarioNaoEncontradoException.java
-├── mapper/
-│   ├── DespesaMapper.java
-│   ├── ReceitaMapper.java
-│   └── UsuarioMapper.java
-├── model/
-│   ├── Despesa.java
-│   ├── Receita.java
-│   └── Usuario.java
-├── repository/
-│   ├── DespesaRepository.java
-│   ├── ReceitaRepository.java
-│   └── UsuarioRepository.java
-├── service/
-│   ├── DespesaService.java
-│   ├── ReceitaService.java
-│   └── UsuarioService.java
-└── SistemacontrolefinanceiroApplication.java
-
-src/test/java/com/example/sistemacontrolefinanceiro/
-├── SistemacontrolefinanceiroApplicationTests.java
-├── controller/
-│   ├── UsuarioControllerTest.java
-│   └── UsuarioControllerRequestTest.java
-└── exception/
-    └── GlobalExceptionHandlerTest.java
-```
-
-## Modelo de dados
-
-### Usuario
-
-| Campo | Tipo | Observação |
-|---|---|---|
-| `id` | `Long` | Chave primária, gerada pelo banco |
-| `nome` | `String` | `@NotBlank` |
-| `email` | `String` | `@NotBlank` e `@Email` |
-| `senha` | `String` | `@NotBlank`; atualmente armazenada em texto puro |
-
-### Despesa
-
-| Campo | Tipo | Observação |
-|---|---|---|
-| `id` | `Long` | Chave primária, gerada pelo banco |
-| `valor` | `BigDecimal` | Valor da despesa |
-| `descricao` | `String` | Descrição |
-| `data` | `LocalDate` | Data da despesa |
-| `dataVencimento` | `LocalDate` | Data de vencimento |
-| `categoriaEnum` | `CategoriaEnum` | Categoria; persistida como texto |
-| `formaPagamentoEnum` | `FormaPagamentoEnum` | Forma de pagamento; persistida como texto |
-| `statusPagamentoEnum` | `StatusPagamentoEnum` | Status; persistido como texto |
-| `usuario` | `Usuario` | Relação `ManyToOne`, coluna `usuario_id` |
-
-### Receita
-
-| Campo | Tipo | Observação |
-|---|---|---|
-| `id` | `Long` | Chave primária, gerada pelo banco |
-| `valor` | `BigDecimal` | Valor da receita |
-| `descricao` | `String` | Descrição |
-| `data` | `LocalDate` | Data da receita |
-| `usuario` | `Usuario` | Relação `ManyToOne`, coluna `usuario_id` |
-
-### Enums
-
-| Enum | Valores |
+| Pacote | Responsabilidade |
 |---|---|
-| `CategoriaEnum` | `ALIMENTACAO`, `TRANSPORTE`, `SAUDE`, `EDUCACAO`, `LAZER`, `MORADIA` |
-| `FormaPagamentoEnum` | `PIX`, `CARTAO_DEBITO`, `CARTAO_CREDITO` |
-| `StatusPagamentoEnum` | `PENDENTE`, `PAGO`, `ATRASADO` |
+| `controller` | Rotas de usuários, despesas e receitas |
+| `service` | Autenticação do usuário e regras de negócio |
+| `repository` | Persistência e consultas JPA/JPQL |
+| `model` / `entity` | Usuário, despesa, receita e role |
+| `dto/requestDTO` | Requests e validações |
+| `dto/responseDTO` | Formatos de resposta sem expor entidades completas |
+| `mapper` | Conversões entre DTOs e entidades |
+| `config` | Spring Security, filtro JWT e emissão/validação de token |
+| `enums` | Categoria, forma/status de pagamento e roles |
+| `exception` | Tratamento global de validações e erros |
 
-As enums usadas em `Despesa` têm `@Enumerated(EnumType.STRING)`, portanto o
-banco armazena seus nomes, não suas posições.
+## Modelo e regras
 
-## DTOs e validação
+- **Usuario:** `id`, `nome`, `email`, senha BCrypt e roles. E-mail é único.
+- **Despesa:** `id`, valor, descrição, data, vencimento, categoria, forma,
+  status e usuário proprietário.
+- **Receita:** `id`, valor, descrição, data e usuário proprietário.
+- **Categorias:** `ALIMENTACAO`, `TRANSPORTE`, `SAUDE`, `EDUCACAO`, `LAZER`,
+  `MORADIA`.
+- **Formas de pagamento:** `PIX`, `CARTAO_DEBITO`, `CARTAO_CREDITO`.
+- **Status de despesa:** `PENDENTE`, `PAGO`, `ATRASADO`.
 
-### Usuários
+Valores são `BigDecimal`; datas são `LocalDate` (`YYYY-MM-DD`). Requests de
+receita e despesa validam descrição, valor positivo e campos de data. O status
+da despesa é calculado pelo vencimento: vencida vira `ATRASADO`, vencimento
+hoje ou futuro vira `PENDENTE`; `PAGO` é preservado.
 
-`UsuarioRequestDTO` recebe `nome`, `email` e `senha`. `UsuarioResponseDTO`
-retorna `id`, `nome` e `email`, sem a senha.
+## API implementada
 
-O controller ativa a validação do request:
-
-- Cadastro e atualização usam o grupo `CadastroOuAtualizacao`; nesse grupo,
-  `nome` é obrigatório.
-- `email` é obrigatório, não pode estar em branco e deve ter formato de e-mail.
-- `senha` é obrigatória e não pode estar em branco.
-- Login valida e-mail e senha, sem exigir `nome`.
-
-`@NotBlank` rejeita `null`, texto vazio e texto composto somente por espaços.
-
-### Despesas
-
-`DespesaRequestDTO` exige:
-
-- `valor` maior que zero;
-- `descricao` não vazia;
-- `data`, `dataVencimento`, `categoriaEnum`, `formaPagamentoEnum` e
-  `usuarioId` informados.
-- `statusPagamentoEnum` é opcional no request.
-
-`DespesaResponseDTO` retorna os dados da despesa, incluindo o ID, vencimento,
-forma e status de pagamento. `DespesaMapper` converte os campos entre DTO e
-entidade.
-
-### Receitas
-
-`ReceitaRequestDTO` contém `id`, `descricao`, `valor` e `data`.
-`ReceitaResponseDTO` contém `descricao`, `valor` e `data`.
-
-**Limitação atual:** `ReceitaMapper` usa `dto.id` tanto como ID da receita
-quanto como ID do usuário associado. Além disso, `toResponse` altera a entidade
-em vez de preencher o DTO de resposta. A associação e a resposta de receita
-precisam ser revistas antes de considerar o fluxo completo.
-
-## Endpoints
-
-A aplicação não declara um prefixo global de API; as rotas abaixo são relativas
-ao host e à porta configurados.
+Não há prefixo global `/api`; use a URL-base configurada (localmente,
+normalmente `http://localhost:8080`). Rotas protegidas usam
+`Authorization: Bearer <token>`.
 
 ### Usuários — `/usuarios`
 
-| Método | Rota | Operação |
+| Método e rota | Acesso | Resultado |
 |---|---|---|
-| `POST` | `/usuarios/cadastrar` | Cadastrar usuário |
-| `PUT` | `/usuarios/atualizar/{id}` | Atualizar usuário |
-| `POST` | `/usuarios/login` | Validar e-mail e senha |
-| `GET` | `/usuarios/{id}` | Buscar usuário por ID |
-| `DELETE` | `/usuarios/deletar/{id}` | Excluir usuário |
+| `POST /usuarios/cadastrar` | Público | Cadastra; retorna `id`, `nome` e `email` |
+| `POST /usuarios/login` | Público | Recebe `email` e `senha`; retorna `token` e `expiracao` em milissegundos |
+| `GET /usuarios/me` | Bearer token | Retorna perfil autenticado: `id`, `nome`, `email` |
+| `PUT /usuarios/atualizar` | Bearer token na prática | Atualiza nome, e-mail e senha do próprio usuário |
+| `DELETE /usuarios/deletar/{id}` ou `DELETE /usuarios/{id}` | Bearer token | Exclui somente a própria conta; resposta sem corpo |
 
-Cadastro/atualização recebem `UsuarioRequestDTO`; login recebe e-mail e senha.
-As respostas de cadastro, atualização, login e busca usam
-`UsuarioResponseDTO`.
+Cadastro e atualização recebem `{ "nome": "...", "email": "...", "senha": "..." }`.
+O DTO de resposta nunca inclui a senha. O login usa BCrypt e JWT stateless;
+o tempo padrão do token é 900000 ms. O `GET /usuarios/me` foi adicionado para
+que o front-end obtenha o ID sem confiar em um valor fixo.
 
-### Despesas — `/Despesas`
+### Despesas — `/despesas`
 
-O prefixo atual começa com letra maiúscula; as rotas são sensíveis à
-configuração do servidor e devem ser chamadas exatamente como declaradas.
+As consultas e alterações são limitadas ao usuário do token. Listagem e busca
+retornam `DespesaResponseDTO`, sem serializar o objeto `Usuario`.
 
-| Método | Rota | Operação |
-|---|---|---|
-| `POST` | `/Despesas/salvar` | Criar despesa |
-| `PUT` | `/Despesas/atualizar/{id}` | Atualizar despesa |
-| `DELETE` | `/Despesas/remover` | Remover despesa; recebe uma entidade no corpo |
-| `GET` | `/Despesas/usuarios/{usuarioId}/` | Listar despesas do usuário |
-| `GET` | `/Despesas/usuarios/{usuarioId}/total` | Somar despesas do usuário |
-| `GET` | `/Despesas/despesas/{id}` | Buscar despesa por ID |
+| Método e rota | Resultado |
+|---|---|
+| `POST /despesas/salvar` | Cria despesa |
+| `PUT /despesas/atualizar/{id}` | Atualiza despesa própria |
+| `GET /despesas/usuarios/{usuarioid}/` | Lista despesas próprias em DTO |
+| `GET /despesas/usuarios/{usuarioid}/total` | Retorna soma decimal |
+| `GET /despesas/despesas/{id}` | Busca despesa própria em DTO |
+| `DELETE /despesas/remover` | Recebe `{ "id": 1 }` no corpo e remove despesa própria |
 
-O endpoint do total recebe `usuarioId` pela URL e retorna o total como
-`BigDecimal`. A consulta JPQL usa `SUM` e `COALESCE`, retornando zero quando o
-usuário não tem despesas. O service também verifica se o usuário existe.
-
-Exemplo de resposta JSON:
-
-```text
-125.50
-```
-
-Exemplo de corpo para criar ou atualizar despesa:
-
-```json
-{
-  "valor": 45.90,
-  "descricao": "Almoço",
-  "data": "2026-11-12",
-  "dataVencimento": "2026-11-20",
-  "categoriaEnum": "ALIMENTACAO",
-  "formaPagamentoEnum": "PIX",
-  "statusPagamentoEnum": "PENDENTE",
-  "usuarioId": 1
-}
-```
-
-O campo `statusPagamentoEnum` pode ser omitido. Se informado como `PAGO`, o
-service preserva esse estado. Nos demais casos, o service define `PENDENTE`
-quando o vencimento é hoje ou futuro e `ATRASADO` quando a data de vencimento
-já passou. Essa regra é aplicada ao criar e atualizar despesas, e também ao
-listar ou buscar despesas, para atualizar o estado quando o tempo passa. Uma
-despesa antiga sem `dataVencimento` não pode ser recalculada; seu status atual
-é mantido.
+Request de despesa: `valor`, `descricao`, `data`, `dataVencimento`,
+`categoriaEnum`, `formaPagamentoEnum`, `statusPagamentoEnum` opcional e
+`usuarioId` opcional. O service associa a despesa ao usuário autenticado,
+ignorando o ID de proprietário fornecido no request.
 
 ### Receitas — `/receita`
 
-| Método | Rota | Operação |
-|---|---|---|
-| `POST` | `/receita/salvar` | Cadastrar receita |
-
-Não há rotas de listagem, busca, atualização ou exclusão de receitas.
-
-## Regras e limitações conhecidas
-
-- O cadastro de usuário verifica e-mail duplicado e senha não vazia.
-- O login compara a senha recebida diretamente com a senha armazenada; não use
-  este fluxo como autenticação segura em produção.
-- O service de despesas valida a existência do usuário ao criar/listar/calcular
-  o total; na atualização também valida ID, existência da despesa e valor
-  positivo.
-- A remoção de despesa recebe a entidade no corpo, em vez de um ID na rota.
-- Listagem e busca de despesas retornam entidades diretamente, enquanto
-  criação/atualização usam DTOs.
-- Algumas exceções ignoram a mensagem recebida no construtor, devolvendo uma
-  mensagem genérica.
-- `SecurityConfig` existe, mas não configura Spring Security.
-- Não há testes específicos dos services ou repositories.
-
-## Tratamento de erros
-
-`GlobalExceptionHandler` converte as seguintes exceções em respostas HTTP:
-
-| Exceção | Status |
+| Método e rota | Resultado |
 |---|---|
-| `UsuarioJaExisteException` | `409 Conflict` |
-| `UsuarioNaoEncontradoException` | `404 Not Found` |
-| `SenhaIncorretaException` | `401 Unauthorized` |
-| `DespesaNaoEncontradaException` | `404 Not Found` |
-| `IdNaoExisteException` | `400 Bad Request` |
+| `POST /receita/salvar` | Cria receita do usuário autenticado |
+| `PUT /receita/atualizar/{id}` | Atualiza receita própria |
+| `GET /receita/usuarios/{usuarioid}` | Lista receitas próprias em DTO |
+| `GET /receita/usuarios/{usuarioid}/total` | Retorna soma decimal; zero quando não há receitas |
+| `GET /receita/{id}` | Busca receita própria em DTO |
+| `DELETE /receita/{id}` | Remove receita própria; resposta `204` |
 
-`ResponseStatusException` também é usada pelo service de despesas para erros
-de requisição.
+Request de receita: `{ "descricao": "...", "valor": 100.00, "data": "YYYY-MM-DD" }`.
+O proprietário vem do token, não do request. A resposta inclui `usuarioId`,
+mas não serializa a entidade completa.
 
-## Testes automatizados
+## Segurança e configuração
 
-Os testes ficam em `src/test/java`, seguindo a estrutura padrão do Maven. Os
-testes do controller usam mocks para `UsuarioService` e `UsuarioMapper`, então
-não acessam o banco de dados.
+`SecurityConfig` desabilita CSRF para a API, usa sessão stateless, libera
+cadastro/login e exige autenticação nas demais rotas. `JwtAuthenticationFilter`
+valida tokens Bearer; senhas são codificadas com BCrypt. A role `ROLES_USUARIO`
+é atribuída no cadastro, mas a role administrativa ainda não tem autorização
+ou fluxo de administração associado.
 
-### `UsuarioControllerRequestTest`
+**Configuração pendente importante:** `TokenProvider` exige `jwt.JWT_KEY`, mas
+essa chave não está definida em `application.yaml`. Ela precisa ser fornecida
+como configuração externa segura antes de iniciar a aplicação. Nunca a inclua
+no front-end ou no repositório.
 
-Usa Spring MockMvc para exercitar requisições HTTP sem iniciar um servidor.
-Verifica o status e os campos das respostas, além da chamada correspondente ao
-service:
+O YAML aponta para PostgreSQL local, usa `ddl-auto: update` e deixa
+`show-sql: true`. Credenciais de banco podem vir de variáveis de ambiente.
 
-- `POST /usuarios/cadastrar`: cadastro bem-sucedido e rejeição de dados inválidos.
-- `PUT /usuarios/atualizar/{id}`: atualização bem-sucedida.
-- `POST /usuarios/login`: login bem-sucedido e rejeição de senha curta.
-- `GET /usuarios/{id}`: busca de usuário por ID.
-- `DELETE /usuarios/deletar/{id}`: exclusão do usuário.
+## Erros e testes
 
-### Outros testes
+`GlobalExceptionHandler` traduz erros para status HTTP, mas o corpo é texto
+simples, não um formato JSON padronizado. Entre os status usados estão `400`
+para validação, `401` para não autenticado/senha incorreta, `403` para acesso
+negado, `404` para registro ausente e `409` para e-mail duplicado.
 
-- `UsuarioControllerTest`: verifica diretamente a delegação ao service, o
-  mapeamento de DTOs e o ID aplicado na atualização.
-- `GlobalExceptionHandlerTest`: verifica validação de senha e resposta
-  `400 Bad Request` para erros de validação.
-- `SistemacontrolefinanceiroApplicationTests`: verifica o carregamento do
-  contexto da aplicação.
+Há testes em `src/test/java` para:
 
-### Executar os testes
+- retorno seguro das consultas de despesa;
+- identificação do usuário autenticado e resposta de perfil sem senha;
+- listagem, total e restrição de propriedade das receitas.
 
-É necessário um JDK 21. Na raiz do projeto, execute o Maven Wrapper:
+Na última execução direcionada, os 5 testes existentes passaram. Rode a suíte
+completa pelo Maven Wrapper no Windows:
 
 ```powershell
-# Windows
 .\mvnw.cmd test
 ```
 
-```bash
-# Linux/macOS
-./mvnw test
-```
+## Prioridades que ainda faltam
 
-Os testes do controller não requerem uma conexão PostgreSQL. Nesta execução,
-`.\mvnw.cmd test -q` não completou: o Maven iniciou com Java 8, mas o JUnit
-Platform utilizado requer Java 17 ou superior (class file version 61). Use um
-JDK 21 e confira `java -version` antes de executar a suíte novamente.
+| Prioridade | Melhoria | Motivo |
+|---|---|---|
+| **P0 — inicialização/segurança** | Definir `jwt.JWT_KEY` externamente, com tamanho e rotação adequados; falhar claramente se ausente ou fraca | O token depende dessa chave e ela não está no YAML |
+| **P1 — integridade de conta** | Definir estratégia para exclusão de usuário com despesas/receitas relacionadas (desativação, arquivamento ou exclusão controlada) | As relações não declaram cascata; a exclusão pode falhar por chave estrangeira |
+| **P1 — sessão** | Após mudança de e-mail, renovar o JWT ou fornecer fluxo de reautenticação | O e-mail é o subject do token e o identificador carregado pelo filtro |
+| **P1 — testes** | Ampliar testes para autenticação/filtro JWT, ownership em cada endpoint, CRUD completo, cálculo de totais, validação e exceções | Os testes atuais são poucos e não exercitam o fluxo HTTP completo nem banco |
+| **P1 — ambiente de produção** | Trocar `ddl-auto: update` por migrações Flyway/Liquibase; desligar `show-sql`; parametrizar host/porta e perfis de ambiente | Evita alteração implícita de schema e configuração local em produção |
+| **P2 — contrato REST** | Revisar `202 Accepted` em operações síncronas e DELETE de despesa via corpo | Códigos e formato de remoção ainda são inconsistentes |
+| **P2 — erros** | Retornar esquema JSON uniforme com código, mensagem e detalhes de validação | Hoje clientes precisam tratar texto simples e mensagens variadas |
+| **P2 — autorização/roles** | Decidir se `ROLES_ADMIN` será usado; aplicar regras por role ou remover configuração não utilizada | Roles existem, mas não há fluxo administrativo nem autorização por autoridade |
+| **P2 — modelo financeiro** | Definir precisão/escala monetária e restrições de nulidade no banco; decidir regras para edição manual do status `PAGO` | Validação hoje é principalmente no DTO e o domínio não define tudo no schema |
+| **P3 — produto** | Implementar orçamento, paginação/filtros por período/categoria e resumo consolidado | Esses recursos não fazem parte da API atual |
 
-## Próximos passos sugeridos
+## Fluxo recomendado para o front-end
 
-1. Implementar hash de senhas com BCrypt e configurar autenticação/autorização.
-2. Adicionar testes para a regra de status de pagamento baseada em
-   `dataVencimento`, incluindo vencimento hoje, futuro e passado.
-3. Completar e testar o fluxo de receitas, incluindo o ID do usuário no request
-   e o mapeamento da resposta.
-4. Padronizar rotas e respostas, especialmente remoção de despesas e retorno
-   por DTO na busca/listagem.
-5. Adicionar testes unitários e de integração para as regras de negócio.
-6. Projetar e implementar o módulo de orçamento.
+1. Cadastrar ou fazer login em `/usuarios`.
+2. Guardar o token de forma apropriada e enviá-lo como Bearer nas rotas
+   protegidas.
+3. Após login, chamar `GET /usuarios/me` e usar o `id` retornado para as rotas
+   atuais de listagem e total de despesas/receitas.
+4. Tratar `401` limpando a sessão e `403` como acesso negado.
+
+O front-end ainda não está implementado neste repositório.

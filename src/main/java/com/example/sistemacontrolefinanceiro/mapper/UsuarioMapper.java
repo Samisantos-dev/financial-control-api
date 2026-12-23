@@ -20,6 +20,7 @@ public class UsuarioMapper {
     // Saída: converte a entidade em DTO de resposta (sem a senha)
     public UsuarioResponseDTO toResponse(Usuario usuario) {
         UsuarioResponseDTO resposta = new UsuarioResponseDTO();
+        resposta.setId(usuario.getId());
         resposta.setNome(usuario.getNome());
         resposta.setEmail(usuario.getEmail());
         return resposta;

@@ -15,7 +15,7 @@ import java.util.List;
 
 @RequiredArgsConstructor
 @RestController
-@RequestMapping ("/Despesas")
+@RequestMapping("/despesas")
 
 public class DespesaController {
 
@@ -46,19 +46,19 @@ public class DespesaController {
         return despesaMapper.toResponse(atualizada);
     }
 
-    @GetMapping("/usuarios/{usuarioId}/")
+    @GetMapping("/usuarios/{usuarioid}/")
     @ResponseStatus(HttpStatus.ACCEPTED)
     public List<DespesaResponseDTO> listar(
-            @PathVariable Long usuarioId) {
+            @PathVariable("usuarioid") Long usuarioId) {
         return despesaService.listarDespesas(usuarioId).stream()
                 .map(despesaMapper::toResponse)
                 .toList();
     }
 
-    @GetMapping("/usuarios/{usuarioId}/total")
+    @GetMapping("/usuarios/{usuarioid}/total")
     @ResponseStatus(HttpStatus.ACCEPTED)
     public BigDecimal calcularTotalDespesas(
-            @PathVariable Long usuarioId) {
+            @PathVariable("usuarioid") Long usuarioId) {
         return despesaService.calcularTotalDespesas(usuarioId);
     }
 
