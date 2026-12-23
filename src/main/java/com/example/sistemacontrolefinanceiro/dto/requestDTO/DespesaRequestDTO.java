@@ -25,7 +25,6 @@ public class DespesaRequestDTO {
     @NotNull
     private LocalDate data;
 
-    @NotNull
     private LocalDate dataVencimento;
 
     @NotNull

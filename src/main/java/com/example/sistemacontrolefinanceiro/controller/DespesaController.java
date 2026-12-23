@@ -8,9 +8,11 @@ import com.example.sistemacontrolefinanceiro.service.DespesaService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
+import java.time.YearMonth;
 import java.util.List;
 
 @RequiredArgsConstructor
@@ -60,6 +62,13 @@ public class DespesaController {
     public BigDecimal calcularTotalDespesas(
             @PathVariable("usuarioid") Long usuarioId) {
         return despesaService.calcularTotalDespesas(usuarioId);
+    }
+
+    @GetMapping("/usuarios/{usuarioid}/total-mes")
+    public BigDecimal calcularTotalDespesasNoMes(
+            @PathVariable("usuarioid") Long usuarioId,
+            @RequestParam @DateTimeFormat(pattern = "yyyy-MM") YearMonth mes) {
+        return despesaService.calcularTotalDespesasNoMes(usuarioId, mes);
     }
 
     @GetMapping("/despesas/{id}")

@@ -8,10 +8,12 @@ import com.example.sistemacontrolefinanceiro.model.Receita;
 import com.example.sistemacontrolefinanceiro.service.ReceitaService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
+import java.time.YearMonth;
 import java.util.List;
 
 // Controller: recebe as requisições HTTP e devolve as respostas.
@@ -62,6 +64,13 @@ public class ReceitaController {
     public BigDecimal calcularTotalReceitas(
             @PathVariable("usuarioid") Long usuarioId) {
         return receitaService.calcularTotalReceitas(usuarioId);
+    }
+
+    @GetMapping("/usuarios/{usuarioid}/total-mes")
+    public BigDecimal calcularTotalReceitasNoMes(
+            @PathVariable("usuarioid") Long usuarioId,
+            @RequestParam @DateTimeFormat(pattern = "yyyy-MM") YearMonth mes) {
+        return receitaService.calcularTotalReceitasNoMes(usuarioId, mes);
     }
 
     @GetMapping("/{id}")

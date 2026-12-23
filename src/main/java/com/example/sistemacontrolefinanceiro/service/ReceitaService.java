@@ -14,6 +14,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.Objects;
 
@@ -46,6 +48,18 @@ public class ReceitaService {
     public BigDecimal calcularTotalReceitas(Long usuarioId) {
         Usuario usuario = obterUsuarioSolicitado(usuarioId);
         return receitaRepository.somarValoresPorUsuarioId(usuario.getId());
+    }
+
+    @Transactional(readOnly = true)
+    public BigDecimal calcularTotalReceitasNoMes(Long usuarioId, YearMonth mes) {
+        if (mes == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Mês é obrigatório");
+        }
+
+        Usuario usuario = obterUsuarioSolicitado(usuarioId);
+        LocalDate inicio = mes.atDay(1);
+        LocalDate fim = mes.plusMonths(1).atDay(1);
+        return receitaRepository.somarValoresPorUsuarioIdNoPeriodo(usuario.getId(), inicio, fim);
     }
 
     @Transactional(readOnly = true)

@@ -13,6 +13,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.Optional;
 
@@ -60,6 +62,16 @@ class ReceitaServiceTest {
                 () -> receitaService.listarReceitas(6L));
         assertEquals(HttpStatus.FORBIDDEN, exception.getStatusCode());
         verify(receitaRepository, never()).findByUsuarioId(6L);
+    }
+
+    @Test
+    void calculaTotalDeReceitasNoMesInformado() {
+        YearMonth mes = YearMonth.of(2026, 12);
+        when(receitaRepository.somarValoresPorUsuarioIdNoPeriodo(
+                5L, LocalDate.of(2026, 12, 1), LocalDate.of(2027, 1, 1)))
+                .thenReturn(new BigDecimal("300.00"));
+
+        assertEquals(new BigDecimal("300.00"), receitaService.calcularTotalReceitasNoMes(5L, mes));
     }
 
     @Test
