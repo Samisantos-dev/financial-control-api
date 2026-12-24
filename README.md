@@ -1,8 +1,8 @@
 # Sistema de Controle Financeiro
 
-API REST para controle financeiro pessoal, desenvolvida com Java 21 e Spring
-Boot. Oferece cadastro/login com JWT, gerenciamento de despesas e receitas e
-isolamento dos dados pelo usuário autenticado.
+Aplicação de controle financeiro pessoal, desenvolvida com Java 21 e Spring
+Boot. Inclui API REST e uma interface web para gerenciar despesas, receitas e
+orçamentos mensais por categoria, com dados isolados por usuário autenticado.
 
 ## Funcionalidades
 
@@ -10,7 +10,17 @@ isolamento dos dados pelo usuário autenticado.
   e exclusão de usuário.
 - Cadastro, edição, listagem, consulta, soma e exclusão de despesas.
 - Cadastro, edição, listagem, consulta, soma e exclusão de receitas.
+- Criação e consulta de limites mensais por categoria, com acompanhamento dos
+  gastos e do valor restante.
 - Validação de requests, senhas BCrypt e autenticação stateless com JWT.
+
+## Interface web
+
+Após iniciar a aplicação, acesse `http://localhost:8080/`, entre na sua conta
+e use a seção **Orçamentos** para escolher um mês, criar um limite por categoria
+e acompanhar o total gasto, o valor restante ou o quanto foi excedido. A tela
+envia o token da sessão à API e atualiza os gastos do orçamento quando uma
+despesa é adicionada ou removida.
 
 ## Tecnologias
 

@@ -2,9 +2,9 @@
 
 ## Resumo
 
-Este repositório contém o back-end de uma API REST para controle financeiro
-pessoal. Não há aplicação front-end no projeto. O sistema oferece cadastro e
-login, despesas, receitas e proteção de dados por usuário autenticado.
+Este repositório contém uma API REST e uma interface web estática para controle
+financeiro pessoal. O sistema oferece cadastro e login, despesas, receitas,
+orçamentos mensais por categoria e proteção de dados por usuário autenticado.
 
 **Stack:** Java 21, Spring Boot 4.1.1, Spring Web, Spring Data JPA/Hibernate,
 PostgreSQL, Jakarta Validation, Spring Security, JWT, BCrypt, Maven e Lombok.
@@ -24,16 +24,17 @@ Pacote-base: `com.example.sistemacontrolefinanceiro`.
 
 | Pacote | Responsabilidade |
 |---|---|
-| `controller` | Rotas de usuários, despesas e receitas |
+| `controller` | Rotas de usuários, despesas, receitas e orçamentos |
 | `service` | Autenticação do usuário e regras de negócio |
 | `repository` | Persistência e consultas JPA/JPQL |
-| `model` / `entity` | Usuário, despesa, receita e role |
+| `model` / `entity` | Usuário, despesa, receita, orçamento e role |
 | `dto/requestDTO` | Requests e validações |
 | `dto/responseDTO` | Formatos de resposta sem expor entidades completas |
 | `mapper` | Conversões entre DTOs e entidades |
 | `config` | Spring Security, filtro JWT e emissão/validação de token |
 | `enums` | Categoria, forma/status de pagamento e roles |
 | `exception` | Tratamento global de validações e erros |
+| `resources/static` | Interface web (HTML, CSS e JavaScript) servida pelo Spring |
 
 ## Modelo e regras
 
@@ -41,12 +42,14 @@ Pacote-base: `com.example.sistemacontrolefinanceiro`.
 - **Despesa:** `id`, valor, descrição, data, vencimento, categoria, forma,
   status e usuário proprietário.
 - **Receita:** `id`, valor, descrição, data e usuário proprietário.
+- **Orçamento:** `id`, categoria, limite positivo, mês (`YYYY-MM`) e usuário
+  proprietário. Cada usuário pode ter um orçamento por categoria em cada mês.
 - **Categorias:** `ALIMENTACAO`, `TRANSPORTE`, `SAUDE`, `EDUCACAO`, `LAZER`,
   `MORADIA`.
 - **Formas de pagamento:** `PIX`, `CARTAO_DEBITO`, `CARTAO_CREDITO`.
 - **Status de despesa:** `PENDENTE`, `PAGO`, `ATRASADO`.
 
-Valores são `BigDecimal`; datas são `LocalDate` (`YYYY-MM-DD`). Requests de
+Valores monetários são `BigDecimal`; datas são `LocalDate` (`YYYY-MM-DD`). Requests de
 receita e despesa validam descrição, valor positivo e campos de data. O status
 da despesa é calculado pelo vencimento: vencida vira `ATRASADO`, vencimento
 hoje ou futuro vira `PENDENTE`; `PAGO` é preservado.
@@ -105,6 +108,38 @@ ignorando o ID de proprietário fornecido no request.
 | `DELETE /receita/{id}` | Remove receita própria; resposta `204` |
 
 Request de receita: `{ "descricao": "...", "valor": 100.00, "data": "YYYY-MM-DD" }`.
+
+### Orçamentos — `/orcamentos`
+
+Os orçamentos definem um limite de gastos por categoria e mês. Cada usuário
+pode cadastrar um orçamento por categoria em cada mês; o gasto considera as
+despesas registradas naquela categoria e período, independentemente do status
+de pagamento. As duas rotas exigem autenticação.
+
+| Método e rota | Resultado |
+|---|---|
+| `POST /orcamentos` | Cria orçamento para o usuário autenticado |
+| `GET /orcamentos?mes=YYYY-MM` | Lista os orçamentos do mês com gasto, valor disponível e percentual utilizado |
+
+Exemplo de request:
+
+```json
+{ "categoriaEnum": "ALIMENTACAO", "valorLimite": 500.00, "mes": "2026-12" }
+```
+
+O mês deve seguir o formato `YYYY-MM`, e o limite deve ser positivo. Tentar
+cadastrar novamente a mesma categoria no mesmo mês retorna `409 Conflict`.
+A resposta inclui `id`, `categoriaEnum`, `valorLimite`, `mes`, `valorGasto`,
+`valorDisponivel` e `percentualUtilizado`. O valor disponível pode ser negativo
+quando o limite foi excedido.
+
+### Interface web
+
+A página estática fica em `src/main/resources/static` e é servida na raiz da
+aplicação (`/`). Depois do login, a seção **Orçamentos** permite escolher o mês,
+consultar limites existentes e criar um limite para uma categoria. O navegador
+envia o token Bearer junto às chamadas da API. Ao adicionar ou remover uma
+despesa, a tela recarrega os orçamentos para refletir os gastos atualizados.
 
 ### Resumo do dashboard — `/dashboard`
 
