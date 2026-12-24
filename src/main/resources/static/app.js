@@ -19,9 +19,15 @@ const elements = {
   transactionList: document.querySelector("#lista-transacoes"),
   emptyList: document.querySelector("#lista-vazia"),
   notice: document.querySelector("#aviso"),
+  budgetMonth: document.querySelector("#mes-orcamento"),
+  budgetForm: document.querySelector("#form-orcamento"),
+  budgetList: document.querySelector("#lista-orcamentos"),
+  emptyBudgets: document.querySelector("#orcamentos-vazios"),
+  budgetNotice: document.querySelector("#aviso-orcamento"),
 };
 
 let transactions = [];
+let budgets = [];
 let currentFilter = "todas";
 let authMode = "login";
 
@@ -145,6 +151,24 @@ function renderSummary(summary) {
   document.querySelector("#barra-saldo").style.width = `${summary.percentualDespesasReceitas}%`;
 }
 
+function renderTopSpendingCategory(expenses, month) {
+  const totals = new Map();
+  for (const expense of expenses) {
+    if (expense.data?.slice(0, 7) !== month || !expense.categoriaEnum) continue;
+    totals.set(
+      expense.categoriaEnum,
+      (totals.get(expense.categoriaEnum) || 0) + Number(expense.valor),
+    );
+  }
+
+  const [category, total] = [...totals.entries()]
+    .sort(([, firstTotal], [, secondTotal]) => secondTotal - firstTotal)[0] || [];
+  document.querySelector("#categoria-maior-gasto").textContent =
+    category ? categoryLabel(category) : "Sem gastos";
+  document.querySelector("#valor-maior-gasto").textContent =
+    category ? `${formatCurrency(total)} neste mês` : "Nenhuma despesa categorizada neste mês";
+}
+
 function renderTransactions() {
   elements.transactionList.replaceChildren();
   const visible = transactions
@@ -183,17 +207,84 @@ function renderTransactions() {
   }
 }
 
+function renderBudgets() {
+  elements.budgetList.replaceChildren();
+  elements.emptyBudgets.hidden = budgets.length > 0;
+
+  for (const budget of budgets) {
+    const item = document.createElement("li");
+    item.className = "orcamento-item";
+
+    const heading = document.createElement("div");
+    heading.className = "orcamento-topo";
+    const category = document.createElement("strong");
+    category.textContent = categoryLabel(budget.categoriaEnum);
+    const limit = document.createElement("span");
+    limit.textContent = `Limite: ${formatCurrency(budget.valorLimite)}`;
+    heading.append(category, limit);
+
+    const progress = document.createElement("progress");
+    progress.max = 100;
+    progress.value = Math.min(100, Math.max(0, Number(budget.percentualUtilizado)));
+    progress.setAttribute(
+      "aria-label",
+      `${categoryLabel(budget.categoriaEnum)}: ${formatCurrency(budget.valorGasto)} gastos`,
+    );
+
+    const totals = document.createElement("small");
+    totals.textContent = `${formatCurrency(budget.valorGasto)} gastos · ${
+      Number(budget.valorDisponivel) >= 0 ? "Restam" : "Excedido em"
+    } ${formatCurrency(Math.abs(Number(budget.valorDisponivel)))}`;
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "excluir";
+    remove.textContent = "Excluir";
+    remove.setAttribute(
+      "aria-label",
+      `Excluir orçamento de ${categoryLabel(budget.categoriaEnum)} para ${budget.mes}`,
+    );
+    remove.addEventListener("click", () => removeBudget(budget));
+
+    item.append(heading, progress, totals, remove);
+    elements.budgetList.append(item);
+  }
+}
+
+async function loadBudgets(month = elements.budgetMonth.value) {
+  budgets = await api(`/orcamentos?mes=${encodeURIComponent(month)}`);
+  renderBudgets();
+}
+
+async function removeBudget(budget) {
+  if (!window.confirm(`Excluir o orçamento de ${categoryLabel(budget.categoriaEnum)} para ${budget.mes}?`)) {
+    return;
+  }
+
+  showMessage(elements.budgetNotice, "Excluindo orçamento...");
+  try {
+    await api(`/orcamentos/${budget.id}`, { method: "DELETE" });
+    await loadBudgets();
+    showMessage(elements.budgetNotice, "Orçamento excluído.");
+  } catch (error) {
+    showMessage(elements.budgetNotice, error.message, true);
+  }
+}
+
 async function loadDashboard() {
   showMessage(elements.notice, "Carregando seus dados...");
   const user = await api("/usuarios/me");
   elements.username.textContent = user.nome;
   const month = todayLocal().slice(0, 7);
+  if (!elements.budgetMonth.value) elements.budgetMonth.value = month;
 
-  const [revenues, expenses, summary] = await Promise.all([
+  const [revenues, expenses, summary, loadedBudgets] = await Promise.all([
     api(`/receita/usuarios/${user.id}`),
     api(`/despesas/usuarios/${user.id}/`),
     api(`/dashboard/usuarios/${user.id}/resumo?mes=${month}`),
+    api(`/orcamentos?mes=${encodeURIComponent(elements.budgetMonth.value)}`),
   ]);
+  budgets = loadedBudgets;
   transactions = [
     ...revenues.map((entry) => ({
       id: entry.id,
@@ -214,7 +305,9 @@ async function loadDashboard() {
   ];
 
   renderSummary(summary);
+  renderTopSpendingCategory(expenses, month);
   renderTransactions();
+  renderBudgets();
   showDashboard();
   showMessage(elements.notice, "");
 }
@@ -266,6 +359,42 @@ elements.authForm.addEventListener("submit", async (event) => {
     showMessage(elements.authNotice, error.message, true);
   } finally {
     elements.authSubmit.disabled = false;
+  }
+});
+
+elements.budgetMonth.value = todayLocal().slice(0, 7);
+elements.budgetMonth.addEventListener("change", async () => {
+  try {
+    await loadBudgets();
+    showMessage(elements.budgetNotice, "");
+  } catch (error) {
+    showMessage(elements.budgetNotice, error.message, true);
+  }
+});
+
+elements.budgetForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = new FormData(elements.budgetForm);
+  const submit = elements.budgetForm.querySelector('button[type="submit"]');
+  submit.disabled = true;
+  showMessage(elements.budgetNotice, "Salvando orçamento...");
+
+  try {
+    await api("/orcamentos", {
+      method: "POST",
+      body: JSON.stringify({
+        categoriaEnum: form.get("categoriaEnum"),
+        valorLimite: Number(form.get("valorLimite")),
+        mes: elements.budgetMonth.value,
+      }),
+    });
+    elements.budgetForm.reset();
+    await loadBudgets();
+    showMessage(elements.budgetNotice, "Orçamento criado.");
+  } catch (error) {
+    showMessage(elements.budgetNotice, error.message, true);
+  } finally {
+    submit.disabled = false;
   }
 });
 

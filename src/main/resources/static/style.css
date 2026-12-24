@@ -15,7 +15,16 @@ a { color: var(--suave); text-decoration: none; }
 .marca { color: var(--verde); font-weight: 800; font-size: 1.2rem; }
 nav { display: flex; gap: 20px; }
 main { max-width: 1112px; margin: auto; padding: 24px 16px; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
-#resumo { grid-column: 1 / -1; display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 20px; }
+#resumo { grid-column: 1 / -1; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 20px; }
+.categoria-gasto-valor { margin-top: 6px; color: var(--suave); font-size: .9rem; }
+.area-orcamentos { grid-column: 1 / -1; }
+.area-orcamentos > .topo label { min-width: 150px; }
+.area-orcamentos h3 { margin-top: 18px; font-size: 1rem; }
+.form-orcamento { grid-template-columns: 1fr 1fr auto; align-items: end; }
+.orcamento-item { display: block; padding: 14px 0; }
+.orcamento-topo { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.orcamento-item progress { display: block; width: 100%; height: 10px; margin: 10px 0 4px; accent-color: var(--verde); }
+.orcamento-item small { color: var(--suave); }
 article, .painel { background: #fff; border: 1px solid var(--borda); border-radius: 16px; padding: 22px; }
 article h2 { font-size: .95rem; font-weight: 500; color: var(--suave); }
 article strong { display: block; font-size: 1.7rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
@@ -73,12 +82,16 @@ button:disabled { cursor: wait; opacity: .65; }
   main:not(.auth-main) { grid-template-columns: minmax(0, 1fr); }
   #resumo { grid-template-columns: 1fr 1fr; }
   .saldo { grid-column: 1 / -1; }
+  .form-orcamento { grid-template-columns: 1fr 1fr; }
+  .form-orcamento .principal { grid-column: 1 / -1; }
 }
 @media (max-width: 480px) {
   nav { gap: 12px; font-size: .9rem; }
   #resumo { grid-template-columns: 1fr; }
   .saldo strong { font-size: 2rem; }
   .painel { padding: 16px; }
+  .form-orcamento { grid-template-columns: 1fr; }
+  .form-orcamento .principal { grid-column: auto; }
   li { grid-template-columns: minmax(0, 1fr) auto; }
   li .excluir { grid-column: 2; grid-row: 1 / span 2; }
 }

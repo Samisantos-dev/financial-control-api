@@ -14,8 +14,8 @@ class ResumoFinanceiroServiceTest {
 
     private final DespesaService despesaService = mock(DespesaService.class);
     private final ReceitaService receitaService = mock(ReceitaService.class);
-    private final ResumoFinanceiroService resumoService =
-            new ResumoFinanceiroService(despesaService, receitaService);
+    private final FinanceiroService resumoService =
+            new FinanceiroService(despesaService, receitaService);
 
     @Test
     void calculaSaldoEPercentualNoBackend() {

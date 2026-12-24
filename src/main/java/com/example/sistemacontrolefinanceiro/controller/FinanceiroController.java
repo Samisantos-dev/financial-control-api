@@ -1,7 +1,7 @@
 package com.example.sistemacontrolefinanceiro.controller;
 
 import com.example.sistemacontrolefinanceiro.dto.responseDTO.FinanceiroResponseDTO;
-import com.example.sistemacontrolefinanceiro.service.ResumoFinanceiroService;
+import com.example.sistemacontrolefinanceiro.service.FinanceiroService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,7 +17,7 @@ import java.time.YearMonth;
 @RequestMapping("/dashboard")
 public class FinanceiroController {
 
-    private final ResumoFinanceiroService resumoFinanceiroService;
+    private final FinanceiroService resumoFinanceiroService;
 
     @GetMapping("/usuarios/{usuarioId}/resumo")
     public FinanceiroResponseDTO obterResumo(

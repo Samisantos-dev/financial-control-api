@@ -13,6 +13,7 @@
     <a class="marca" href="/">Meu Financeiro</a>
     <nav id="nav-app" hidden>
       <a href="#resumo">Resumo</a>
+      <a href="#orcamentos">Orçamentos</a>
       <a href="#transacoes">Transações</a>
       <a href="#adicionar">Adicionar</a>
     </nav>
@@ -66,6 +67,43 @@
         <h2>Despesas do mês</h2>
         <strong id="valor-despesas" class="despesa">R$ 0,00</strong>
       </article>
+      <article>
+        <h2>Categoria com maior gasto</h2>
+        <strong id="categoria-maior-gasto">Sem gastos</strong>
+        <p id="valor-maior-gasto" class="categoria-gasto-valor">Neste mês</p>
+      </article>
+    </section>
+
+    <section class="painel area-orcamentos" id="orcamentos" aria-labelledby="titulo-orcamentos">
+      <div class="topo">
+        <h2 id="titulo-orcamentos">Orçamentos do mês</h2>
+        <label>
+          Mês
+          <input id="mes-orcamento" type="month" required>
+        </label>
+      </div>
+      <p id="orcamentos-vazios" class="vazio" hidden>Nenhum orçamento cadastrado para este mês.</p>
+      <ul id="lista-orcamentos" aria-live="polite"></ul>
+      <h3>Novo orçamento</h3>
+      <form id="form-orcamento" class="form-orcamento">
+        <label>
+          Categoria
+          <select name="categoriaEnum" required>
+            <option value="ALIMENTACAO">Alimentação</option>
+            <option value="TRANSPORTE">Transporte</option>
+            <option value="SAUDE">Saúde</option>
+            <option value="EDUCACAO">Educação</option>
+            <option value="LAZER">Lazer</option>
+            <option value="MORADIA">Moradia</option>
+          </select>
+        </label>
+        <label>
+          Limite mensal (R$)
+          <input name="valorLimite" type="number" min="0.01" step="0.01" placeholder="0,00" required>
+        </label>
+        <button class="principal" type="submit">Criar orçamento</button>
+      </form>
+      <p id="aviso-orcamento" class="mensagem" role="status" aria-live="polite"></p>
     </section>
 
     <section class="painel" id="transacoes" aria-labelledby="titulo-transacoes">

@@ -13,7 +13,7 @@ import java.time.YearMonth;
 
 @RequiredArgsConstructor
 @Service
-public class ResumoFinanceiroService {
+public class FinanceiroService {
 
     private final DespesaService despesaService;
     private final ReceitaService receitaService;

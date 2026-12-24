@@ -24,6 +24,8 @@ public class Receita {
 
     private BigDecimal valor;
     private String descricao;
+
+    @Column(nullable = false, length = 7)
     private LocalDate data;
     @ManyToOne
     @JoinColumn(name = "usuario_id")

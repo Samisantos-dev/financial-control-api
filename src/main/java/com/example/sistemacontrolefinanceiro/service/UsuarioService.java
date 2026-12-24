@@ -92,7 +92,7 @@ public class UsuarioService {
         Usuario usuarioExistente = usuarioRepository.findByEmail(email)
                 .orElseThrow(() -> new UsuarioNaoEncontradoException("Email não registrado!"));
 
-        // se mudou o email, ele não pode ser de outra pessoa
+        // se mudou o email, ele não pode ser de outra pessoa d
         if (!dadosNovos.getEmail().equals(usuarioExistente.getEmail())
                 && usuarioRepository.findByEmail(dadosNovos.getEmail())
                 .filter(usuario -> !Objects.equals(usuario.getId(), usuarioExistente.getId()))

@@ -1,6 +1,7 @@
 package com.example.sistemacontrolefinanceiro.repository;
 
 import com.example.sistemacontrolefinanceiro.model.Despesa;
+import com.example.sistemacontrolefinanceiro.enums.CategoriaEnum;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -30,6 +31,20 @@ public interface DespesaRepository extends JpaRepository<Despesa, Long> {
             """)
     BigDecimal somarValoresPorUsuarioIdNoPeriodo(
             @Param("usuarioId") Long usuarioId,
+            @Param("inicio") LocalDate inicio,
+            @Param("fim") LocalDate fim);
+
+    @Query("""
+            SELECT COALESCE(SUM(d.valor), 0)
+            FROM Despesa d
+            WHERE d.usuario.id = :usuarioId
+              AND d.categoriaEnum = :categoria
+              AND d.data >= :inicio
+              AND d.data < :fim
+            """)
+    BigDecimal somarValoresPorUsuarioCategoriaNoPeriodo(
+            @Param("usuarioId") Long usuarioId,
+            @Param("categoria") CategoriaEnum categoria,
             @Param("inicio") LocalDate inicio,
             @Param("fim") LocalDate fim);
 }
